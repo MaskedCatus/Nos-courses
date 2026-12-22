@@ -1450,7 +1450,7 @@
                 <button type="button" class="sheet-close" data-close="voiceFallbackSheet">✕</button>
             </div>
             <div class="voice-reason-box" id="voiceFallbackReason"></div>
-            <p style="font-size:12px; color:#64748B; margin:0 0 8px;">💡 <strong>Astuce iPhone :</strong> sur Safari/PWA, iOS redemande souvent l'accès au micro à chaque ouverture. Pour l'autoriser durablement : <strong>Réglages → Apps → Safari → Microphone → Autoriser</strong>.</p>
+            <p style="font-size:12px; color:#64748B; margin:0 0 8px;">💡 <strong>Astuce iPhone :</strong> la touche <strong>🎤 du clavier iOS</strong> directement dans le champ ci-dessous fonctionne toujours d'affilée sans bug WebKit. Pour autoriser le micro durablement : <strong>Réglages → Apps → Safari → Microphone → Autoriser</strong>.</p>
             <label class="field-label" for="voiceFallbackInput">Utilisez le micro 🎤 de votre clavier mobile puis validez :</label>
             <textarea id="voiceFallbackInput" class="voice-textarea" placeholder="Ex : deux tomates, du lait et du pain"></textarea>
             <div class="template-row" style="margin-bottom: 12px;">
@@ -2176,8 +2176,11 @@
             var voiceFinalHandled = false;
             var voiceLastTranscript = '';
             var voiceSilenceTimer = null;
+            var voiceNoSpeechTimer = null;
             var voiceEndFallbackTimer = null;
             var voiceMaxTimer = null;
+            var voiceRestartTimer = null;
+            var lastVoiceEndAt = 0;
 
             function setListeningUI(active) {
                 isListening = active;
@@ -2192,11 +2195,13 @@
 
             function clearVoiceTimers() {
                 if (voiceSilenceTimer) { clearTimeout(voiceSilenceTimer); voiceSilenceTimer = null; }
+                if (voiceNoSpeechTimer) { clearTimeout(voiceNoSpeechTimer); voiceNoSpeechTimer = null; }
                 if (voiceEndFallbackTimer) { clearTimeout(voiceEndFallbackTimer); voiceEndFallbackTimer = null; }
                 if (voiceMaxTimer) { clearTimeout(voiceMaxTimer); voiceMaxTimer = null; }
+                if (voiceRestartTimer) { clearTimeout(voiceRestartTimer); voiceRestartTimer = null; }
             }
 
-            function detachAndAbort(rec) {
+            function nullifyHandlers(rec) {
                 if (!rec) return;
                 try {
                     rec.onstart = null;
@@ -2207,38 +2212,49 @@
                 } catch (err) {
                     // Ignorer
                 }
-                try { rec.abort(); } catch (err) {}
             }
 
             function stopVoiceRecording(options) {
                 var userCancelled = Boolean(options && options.userCancelled);
+                var hadTranscript = Boolean(voiceLastTranscript && voiceLastTranscript.trim());
                 clearVoiceTimers();
                 setListeningUI(false);
 
                 var rec = recognition;
                 if (!rec) return;
 
-                if (userCancelled) {
+                // Ne jamais appeler stop() et abort() à la suite sur iOS Safari :
+                // - abort() uniquement si l'utilisateur annule manuellement sans aucun texte capturé
+                // - stop() uniquement dans tous les autres cas
+                if (userCancelled && !hadTranscript) {
                     voiceSessionId += 1;
                     recognition = null;
-                    try { rec.stop(); } catch (err) {}
-                    detachAndAbort(rec);
+                    lastVoiceEndAt = Date.now();
+                    nullifyHandlers(rec);
+                    try { rec.abort(); } catch (err) {}
                     return;
                 }
 
-                // Appel stop() propre (recommandé sur iOS Safari pour libérer l'audio)
                 var stoppingSession = voiceSessionId;
                 try { rec.stop(); } catch (err) {}
 
-                // Filet de sécurité : si onend ne se déclenche pas sous 900ms, on force la libération
+                // Filet de sécurité : si onend ne se déclenche pas sous 1200ms, on libère proprement
                 voiceEndFallbackTimer = setTimeout(function () {
                     voiceEndFallbackTimer = null;
                     if (stoppingSession === voiceSessionId && recognition === rec) {
+                        var captured = voiceLastTranscript.trim();
+                        var already = voiceFinalHandled;
+                        voiceFinalHandled = true;
+                        voiceLastTranscript = '';
                         recognition = null;
-                        detachAndAbort(rec);
+                        lastVoiceEndAt = Date.now();
+                        nullifyHandlers(rec);
                         setListeningUI(false);
+                        if (captured && !already) {
+                            addSpokenItems(captured);
+                        }
                     }
-                }, 900);
+                }, 1200);
             }
 
             function commitVoiceAndStop(text, sessionId) {
@@ -2258,12 +2274,27 @@
                     openVoiceFallback('Votre navigateur ne prend pas en charge la reconnaissance vocale directe.');
                     return;
                 }
+                // Si déjà en écoute : arrêter proprement et traiter un éventuel texte provisoire
                 if (isListening || recognition) {
-                    stopVoiceRecording({ userCancelled: true });
+                    if (voiceLastTranscript && voiceLastTranscript.trim()) {
+                        commitVoiceAndStop(voiceLastTranscript, voiceSessionId);
+                    } else {
+                        stopVoiceRecording({ userCancelled: true });
+                    }
                     return;
                 }
 
-                // Réinitialisation complète avant chaque nouvelle session
+                // Délai de refroidissement (~350ms) indispensable sur iOS Safari entre deux sessions
+                var elapsed = Date.now() - lastVoiceEndAt;
+                if (lastVoiceEndAt > 0 && elapsed < 350) {
+                    if (voiceRestartTimer) clearTimeout(voiceRestartTimer);
+                    voiceRestartTimer = setTimeout(function () {
+                        voiceRestartTimer = null;
+                        startVoiceInput();
+                    }, 350 - elapsed);
+                    return;
+                }
+
                 clearVoiceTimers();
                 voiceFinalHandled = false;
                 voiceLastTranscript = '';
@@ -2282,6 +2313,15 @@
                         if (sessionId !== voiceSessionId) return;
                         setListeningUI(true);
                         clearVoiceTimers();
+
+                        // Chien de garde : si aucun texte n'est détecté sous 5s, basculer sur le tiroir Dictée vocale
+                        voiceNoSpeechTimer = setTimeout(function () {
+                            if (sessionId !== voiceSessionId || voiceFinalHandled) return;
+                            if (!voiceLastTranscript.trim()) {
+                                openVoiceFallback('Aucune parole détectée. Essayez la touche 🎤 de votre clavier mobile juste en dessous.');
+                            }
+                        }, 5000);
+
                         voiceMaxTimer = setTimeout(function () {
                             if (sessionId !== voiceSessionId) return;
                             commitVoiceAndStop(voiceLastTranscript, sessionId);
@@ -2292,18 +2332,22 @@
                         if (sessionId !== voiceSessionId || voiceFinalHandled) return;
                         var interim = '';
                         var builtFinal = '';
-                        for (var i = event.resultIndex; i < event.results.length; i++) {
+                        for (var i = 0; i < event.results.length; i++) {
                             var chunk = event.results[i][0].transcript;
-                            if (event.results[i].isFinal) builtFinal += chunk;
+                            if (event.results[i].isFinal) builtFinal += chunk + ' ';
                             else interim += chunk;
                         }
-                        var displayVal = (builtFinal || interim).trim();
-                        if (displayVal) {
-                            voiceLastTranscript = displayVal;
+                        var combined = (builtFinal + interim).trim();
+                        if (combined) {
+                            if (voiceNoSpeechTimer) {
+                                clearTimeout(voiceNoSpeechTimer);
+                                voiceNoSpeechTimer = null;
+                            }
+                            voiceLastTranscript = combined;
                             var input = document.getElementById('itemInput');
                             if (input) {
-                                input.value = displayVal;
-                                updatePreview(displayVal);
+                                input.value = combined;
+                                updatePreview(combined);
                             }
                         }
 
@@ -2317,7 +2361,7 @@
                             voiceSilenceTimer = setTimeout(function () {
                                 if (sessionId !== voiceSessionId) return;
                                 commitVoiceAndStop(voiceLastTranscript, sessionId);
-                            }, 2000);
+                            }, 2200);
                         }
                     };
 
@@ -2331,10 +2375,11 @@
                         var code = event && event.error ? event.error : '';
                         clearVoiceTimers();
                         recognition = null;
-                        detachAndAbort(rec);
+                        lastVoiceEndAt = Date.now();
+                        nullifyHandlers(rec);
                         setListeningUI(false);
                         if (code === 'no-speech') {
-                            showToast('Aucune voix détectée.');
+                            openVoiceFallback('Aucune voix détectée. Essayez la touche 🎤 de votre clavier mobile.');
                         } else if (code === 'not-allowed' || code === 'service-not-allowed') {
                             openVoiceFallback('Autorisation micro refusée ou bloquée par un aperçu intégré.');
                         } else if (code === 'audio-capture') {
@@ -2354,6 +2399,8 @@
                         voiceLastTranscript = '';
                         clearVoiceTimers();
                         recognition = null;
+                        lastVoiceEndAt = Date.now();
+                        nullifyHandlers(rec);
                         setListeningUI(false);
                         if (captured && !already) {
                             addSpokenItems(captured);
@@ -2364,6 +2411,7 @@
                 } catch (err) {
                     clearVoiceTimers();
                     recognition = null;
+                    lastVoiceEndAt = Date.now();
                     setListeningUI(false);
                     openVoiceFallback('Impossible d’activer le microphone direct dans cet environnement.');
                 }
