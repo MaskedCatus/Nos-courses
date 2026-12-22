@@ -1,0 +1,3207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#059669">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Nos Courses">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23059669'/%3E%3Ctext x='96' y='124' font-size='96' text-anchor='middle'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23059669'/%3E%3Ctext x='96' y='124' font-size='96' text-anchor='middle'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Nos Courses","short_name":"Nos Courses","start_url":"./","display":"standalone","background_color":"#F4F7F5","theme_color":"#059669","orientation":"portrait","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 rx=%2744%27 fill=%27%23059669%27/%3E%3Ctext x=%2796%27 y=%27124%27 font-size=%2796%27 text-anchor=%27middle%27%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml","purpose":"any maskable"},{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27112%27 fill=%27%23059669%27/%3E%3Ctext x=%27256%27 y=%27332%27 font-size=%27256%27 text-anchor=%27middle%27%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}'>
+    <title>Nos Courses — Romain &amp; Emilie</title>
+    <style>
+        /* Reset & base mobile-first 100% autonome */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            color-scheme: light;
+            --bg: #F4F7F5;
+            --surface: #FFFFFF;
+            --primary: #059669;
+            --primary-dark: #047857;
+            --primary-soft: #ECFDF5;
+            --primary-border: #A7F3D0;
+            --text: #0F172A;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+            --danger: #E11D48;
+            --danger-soft: #FFF1F2;
+            --radius: 16px;
+            --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        html, body {
+            color-scheme: light;
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #E2E8F0;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Forcer le contraste clair sur tous les champs de saisie (anti mode sombre OS/navigateur) */
+        input, select, textarea {
+            color-scheme: light;
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            -webkit-text-fill-color: #0F172A;
+            caret-color: #059669;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #64748B;
+            opacity: 1;
+            -webkit-text-fill-color: #64748B;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #E2E8F0;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Cadre mobile centré sur ordinateur (max 430px) */
+        .app-shell {
+            max-width: 430px;
+            height: 100dvh;
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0 auto;
+            background-color: var(--bg);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+            overflow-x: hidden;
+        }
+
+        /* Toast discret en haut (non bloquant) */
+        .toast-wrap {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 410px;
+            padding: 0 16px;
+            z-index: 950;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+        }
+
+        .toast {
+            background: #0F172A;
+            color: #FFFFFF;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            pointer-events: none;
+            text-align: center;
+        }
+
+        .toast.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* En-tête fixe */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(244, 247, 245, 0.96);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .list-pill-btn {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 999px;
+            padding: 6px 12px 6px 8px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            min-width: 0;
+            max-width: 62%;
+        }
+
+        .list-pill-emoji {
+            font-size: 18px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .list-pill-name {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .list-pill-chevron {
+            font-size: 11px;
+            color: var(--primary-dark);
+            flex-shrink: 0;
+        }
+
+        /* Sélecteur de profil actif dans le header */
+        .user-toggle {
+            display: inline-flex;
+            background: #E5ECE7;
+            padding: 3px;
+            border-radius: 999px;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .user-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 0 10px;
+            min-height: 38px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .user-btn.active {
+            background: var(--surface);
+            color: var(--primary-dark);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+        }
+
+        /* Barre de progression */
+        .progress-wrap {
+            margin-top: 12px;
+        }
+
+        .progress-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .progress-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .replay-btn {
+            display: none;
+            border: 1px solid var(--primary-border);
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .replay-btn.visible {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #DCE5DF;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--primary);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        .progress-fill.complete {
+            background: linear-gradient(90deg, #059669 0%, #34d399 50%, #059669 100%);
+            background-size: 200% 100%;
+            animation: victoryShimmer 1.8s linear infinite;
+            box-shadow: 0 0 10px rgba(5, 150, 105, 0.45);
+        }
+
+        @keyframes victoryShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Filtres horizontaux par rayon */
+        .filters-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 10px 16px 6px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .filters-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-chip {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 0 14px;
+            min-height: 36px;
+            border-radius: 999px;
+            white-space: nowrap;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .filter-chip.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #FFFFFF;
+        }
+
+        /* Contenu principal */
+        .main-content {
+            flex: 1;
+            padding: 6px 16px calc(185px + env(safe-area-inset-bottom, 0px));
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* État vide & suggestions */
+        .empty-state {
+            background: var(--surface);
+            border: 1px dashed #CBD5E1;
+            border-radius: var(--radius);
+            padding: 26px 16px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .empty-emoji {
+            font-size: 38px;
+            margin-bottom: 8px;
+        }
+
+        .empty-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .empty-desc {
+            margin: 6px 0 16px;
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .suggestion-btn {
+            border: 1px solid var(--primary-border);
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 14px;
+            min-height: 44px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        /* En-tête section */
+        .section-label {
+            margin: 12px 0 6px;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        /* Liste & cartes d'articles */
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .item-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 8px 10px 8px 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow);
+        }
+
+        .item-card.checked {
+            background: #F8FAFC;
+            opacity: 0.8;
+            box-shadow: none;
+        }
+
+        .check-btn {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            min-height: 44px;
+            border: none;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .check-circle {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid #CBD5E1;
+            background: #FFFFFF;
+            color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .item-card.checked .check-circle {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-name {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            word-break: break-word;
+            line-height: 1.25;
+        }
+
+        .item-card.checked .item-name {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .item-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .cat-badge {
+            border: none;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .origin-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #F1F5F9;
+            color: #334155;
+            border: 1px solid var(--border);
+        }
+
+        .author-tag {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Couleurs par rayon */
+        .cat-fruits-legumes { background: #DCFCE7; color: #166534; }
+        .cat-frais { background: #E0F2FE; color: #075985; }
+        .cat-epicerie { background: #FEF3C7; color: #92400E; }
+        .cat-boissons { background: #EDE9FE; color: #5B21B6; }
+        .cat-hygiene { background: #FFE4E6; color: #9F1239; }
+        .cat-autre { background: #E2E8F0; color: #334155; }
+
+        /* Contrôles quantité & suppression */
+        .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .qty-control {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 34px;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-val {
+            min-width: 18px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .delete-btn {
+            width: 32px;
+            height: 34px;
+            border: none;
+            background: transparent;
+            color: #94A3B8;
+            border-radius: 10px;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .delete-btn:active {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        /* Section repliable Dans le panier */
+        .cart-section {
+            margin-top: 20px;
+        }
+
+        .cart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .cart-toggle {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            padding: 8px 2px;
+            min-height: 40px;
+        }
+
+        .clear-cart-btn {
+            border: none;
+            background: var(--danger-soft);
+            color: var(--danger);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 12px;
+            min-height: 36px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* Onglet Recherche */
+        .search-input {
+            width: 100%;
+            height: 46px;
+            border-radius: 14px;
+            border: 1.5px solid #CBD5E1;
+            background-color: #FFFFFF !important;
+            padding: 0 14px;
+            font-size: 15px;
+            color: #0F172A !important;
+            -webkit-text-fill-color: #0F172A;
+            caret-color: #059669;
+            outline: none;
+            margin-top: 8px;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+        }
+
+        .scope-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            background: #E5ECE7;
+            padding: 3px;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+
+        .scope-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            min-height: 40px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .scope-btn.active {
+            background: var(--surface);
+            color: var(--primary-dark);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Onglet Partage */
+        .share-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 16px;
+            margin-top: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .share-card h2 {
+            margin: 0 0 6px;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .share-card p {
+            margin: 0 0 14px;
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .code-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+
+        .code-value {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            color: var(--primary-dark);
+        }
+
+        .btn-primary {
+            width: 100%;
+            min-height: 46px;
+            border: none;
+            background: var(--primary);
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 12px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            min-height: 46px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 700;
+            padding: 12px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .btn-small {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .pwa-guide-list {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .pwa-guide-list li {
+            margin-bottom: 8px;
+        }
+
+        .pwa-guide-list strong {
+            color: var(--text);
+        }
+
+        /* Dock fixe en bas : ajout rapide + navigation 3 onglets */
+        .bottom-dock {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            z-index: 50;
+            background: rgba(244, 247, 245, 0.98);
+            border-top: 1px solid rgba(226, 232, 240, 0.95);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        .quick-add-area {
+            padding: 8px 12px 8px;
+        }
+
+        .quick-add-area.hidden {
+            display: none;
+        }
+
+        .preview-row {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 0 4px 6px;
+        }
+
+        .preview-row.visible {
+            display: flex;
+        }
+
+        .add-form {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 4px 4px 4px 12px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+        }
+
+        .add-form:focus-within {
+            border-color: var(--primary);
+        }
+
+        .add-input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background-color: #FFFFFF !important;
+            font-size: 15px;
+            color: #0F172A !important;
+            -webkit-text-fill-color: #0F172A;
+            caret-color: #059669;
+            outline: none;
+            height: 44px;
+        }
+
+        .opt-btn {
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 12px;
+            background: var(--bg);
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .add-btn {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #FFFFFF;
+            font-size: 26px;
+            font-weight: 500;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .add-btn:active {
+            background: var(--primary-dark);
+        }
+
+        /* Bouton micro pour l'ajout vocal */
+        .mic-btn {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            background: var(--bg);
+            color: var(--text-muted);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            flex-shrink: 0;
+            position: relative;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .mic-btn:active {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+        }
+
+        .mic-btn.listening {
+            background: #FEE2E2;
+            border-color: #EF4444;
+            color: #DC2626;
+            animation: pulse-ring 1.4s ease-out infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55);
+            }
+            70% {
+                box-shadow: 0 0 0 11px rgba(239, 68, 68, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        .voice-status-pill {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #991B1B;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 10px 6px 12px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+
+        .voice-status-pill.visible {
+            display: flex;
+        }
+
+        .voice-status-text {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .voice-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #EF4444;
+            flex-shrink: 0;
+            animation: voiceDotBlink 1s ease-in-out infinite;
+        }
+
+        @keyframes voiceDotBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        .voice-stop-btn {
+            border: none;
+            background: #DC2626;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Barre de navigation 3 onglets */
+        .bottom-nav {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .nav-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            padding: 8px 4px 10px;
+            min-height: 54px;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            cursor: pointer;
+        }
+
+        .nav-icon {
+            font-size: 18px;
+            line-height: 1.1;
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+        }
+
+        /* Tiroirs (bottom sheets) strictement fermés avec display: none */
+        .sheet-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 200;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .sheet-overlay.open {
+            display: flex;
+        }
+
+        .sheet-panel {
+            width: 100%;
+            max-width: 430px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: var(--surface);
+            border-radius: 24px 24px 0 0;
+            padding: 14px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+            box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.18);
+        }
+
+        .sheet-handle {
+            width: 40px;
+            height: 4px;
+            border-radius: 999px;
+            background: #CBD5E1;
+            margin: 0 auto 14px;
+        }
+
+        .sheet-title {
+            margin: 0 0 4px;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .sheet-subtitle {
+            margin: 0 0 14px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .sheet-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .sheet-cat-btn {
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 12px 10px;
+            min-height: 44px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-align: left;
+        }
+
+        .sheet-cat-btn.selected {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+        }
+
+        .opt-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .opt-label {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .sheet-close {
+            margin-top: 14px;
+            width: 100%;
+            min-height: 44px;
+            border: none;
+            background: #F1F5F9;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        /* Tiroir de secours Dictée vocale */
+        .voice-reason-box {
+            background: #FEF3C7;
+            border: 1px solid #FDE68A;
+            color: #92400E;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 12px;
+            line-height: 1.4;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .voice-fallback-textarea {
+            width: 100%;
+            min-height: 92px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 14px;
+            padding: 12px;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.4;
+            resize: vertical;
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            -webkit-text-fill-color: #0F172A;
+            caret-color: #059669;
+            color-scheme: light;
+            outline: none;
+            margin-bottom: 8px;
+        }
+
+        .voice-fallback-textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+        }
+
+        .voice-tip {
+            margin: 0 0 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .voice-examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .voice-example-chip {
+            border: 1px solid var(--primary-border);
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 12px;
+            min-height: 36px;
+            border-radius: 999px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .voice-sheet-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .voice-sheet-actions .btn-primary {
+            margin-bottom: 0;
+        }
+
+        /* Multi-listes dans le tiroir Mes listes */
+        .lists-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .list-row {
+            border: 1px solid var(--border);
+            background: var(--bg);
+            border-radius: 14px;
+            padding: 10px 10px 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .list-row.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .list-row-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .list-select-area {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background: transparent;
+            text-align: left;
+            padding: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 44px;
+        }
+
+        .list-row-emoji {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            box-shadow: var(--shadow);
+        }
+
+        .list-row-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .list-row-name {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .list-row-meta {
+            margin: 2px 0 5px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .mini-progress-track {
+            width: 100%;
+            height: 5px;
+            background: #DCE5DF;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .mini-progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 999px;
+        }
+
+        .list-row-actions {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .icon-action-btn {
+            width: 38px;
+            height: 38px;
+            border: none;
+            background: transparent;
+            border-radius: 9px;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .icon-action-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .confirm-inline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--danger-soft);
+            border: 1px solid #FECDD3;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--danger);
+        }
+
+        .confirm-inline-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .confirm-btn-yes {
+            border: none;
+            background: var(--danger);
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .confirm-btn-no {
+            border: 1px solid #FECDD3;
+            background: #FFFFFF;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .create-list-box {
+            border-top: 1px solid var(--border);
+            padding-top: 14px;
+            margin-top: 4px;
+        }
+
+        .create-list-title {
+            margin: 0 0 8px;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .emoji-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .emoji-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .emoji-btn.selected {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .new-list-form {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .new-list-input {
+            flex: 1;
+            min-width: 0;
+            height: 44px;
+            border: 1.5px solid #CBD5E1;
+            background-color: #F8FAFC !important;
+            border-radius: 11px;
+            padding: 0 12px;
+            font-size: 14px;
+            color: #0F172A !important;
+            -webkit-text-fill-color: #0F172A;
+            caret-color: #059669;
+            outline: none;
+        }
+
+        .new-list-input:focus {
+            background-color: #FFFFFF !important;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+        }
+
+        .new-list-input:focus {
+            border-color: var(--primary);
+        }
+
+        .new-list-submit {
+            border: none;
+            background: var(--primary);
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 0 14px;
+            min-height: 44px;
+            border-radius: 11px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .templates-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .template-chip {
+            border: 1px solid var(--primary-border);
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        /* Confettis pur CSS : strictement non-bloquants */
+        .confetti-layer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 900;
+            overflow: hidden;
+        }
+
+        .confetti-layer.active {
+            display: block;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: -16px;
+            width: 10px;
+            height: 14px;
+            border-radius: 3px;
+            pointer-events: none;
+            opacity: 0.95;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(0deg);
+                opacity: 1;
+            }
+            85% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate3d(var(--drift, 40px), 105vh, 0) rotate(var(--rot, 720deg));
+                opacity: 0;
+            }
+        }
+
+        /* Modale de victoire */
+        .victory-overlay {
+            display: none;
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            z-index: 800;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .victory-overlay.open {
+            display: flex;
+            pointer-events: auto;
+        }
+
+        .victory-card {
+            width: 100%;
+            max-width: 360px;
+            background: var(--surface);
+            border-radius: 28px;
+            padding: 28px 22px 22px;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+            animation: victoryPop 0.3s ease-out forwards;
+        }
+
+        @keyframes victoryPop {
+            0% { opacity: 0; transform: scale(0.84) translateY(14px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .victory-emoji {
+            font-size: 54px;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .victory-title {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--text);
+        }
+
+        .victory-subtitle {
+            margin: 8px 0 6px;
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .victory-count-pill {
+            display: inline-block;
+            margin: 8px 0 20px;
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border: 1px solid var(--primary-border);
+            font-size: 13px;
+            font-weight: 800;
+            padding: 6px 14px;
+            border-radius: 999px;
+        }
+
+        .victory-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .victory-actions .btn-primary {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Toast de notification -->
+        <div class="toast-wrap" aria-live="polite">
+            <div id="toast" class="toast"></div>
+        </div>
+
+        <!-- En-tête -->
+        <header class="app-header">
+            <div class="header-top">
+                <button type="button" id="openListsBtn" class="list-pill-btn" aria-label="Ouvrir Mes listes">
+                    <span id="activeListEmoji" class="list-pill-emoji" aria-hidden="true">🛒</span>
+                    <span id="activeListName" class="list-pill-name">Courses semaine</span>
+                    <span class="list-pill-chevron" aria-hidden="true">▾</span>
+                </button>
+
+                <div class="user-toggle" role="group" aria-label="Utilisateur actif">
+                    <button type="button" class="user-btn active" data-author="Romain">Romain</button>
+                    <button type="button" class="user-btn" data-author="Emilie">Emilie</button>
+                </div>
+            </div>
+
+            <!-- Barre de progression -->
+            <div id="progressWrap" class="progress-wrap">
+                <div class="progress-meta">
+                    <span id="progressLabel">0 / 0 article</span>
+                    <div class="progress-right">
+                        <button type="button" id="replayVictoryBtn" class="replay-btn">Replay 🎉</button>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                </div>
+                <div class="progress-track">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Filtres par rayon (onglet Liste) -->
+        <div id="filtersRow" class="filters-row" role="tablist" aria-label="Filtrer par rayon"></div>
+
+        <!-- Contenu principal -->
+        <main class="main-content">
+            <!-- Onglet 1 : Liste -->
+            <section id="view-list" class="view active">
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <div class="empty-emoji">🛍️</div>
+                    <h2 class="empty-title">Votre liste est vide</h2>
+                    <p class="empty-desc">Ajoutez un article ci-dessous ou touchez une suggestion rapide :</p>
+                    <div id="suggestionsContainer" class="suggestions"></div>
+                </div>
+
+                <div id="toBuySection" style="display: none;">
+                    <h2 class="section-label">À acheter (<span id="toBuyCount">0</span>)</h2>
+                    <div id="toBuyList" class="items-list"></div>
+                </div>
+
+                <div id="cartSection" class="cart-section" style="display: none;">
+                    <div class="cart-header">
+                        <button type="button" id="toggleCartBtn" class="cart-toggle">
+                            <span id="cartChevron">▼</span>
+                            <span>Dans le panier (<span id="checkedCount">0</span>)</span>
+                        </button>
+                        <button type="button" id="clearCartBtn" class="clear-cart-btn">Vider le panier</button>
+                    </div>
+                    <div id="checkedList" class="items-list"></div>
+                </div>
+            </section>
+
+            <!-- Onglet 2 : Recherche -->
+            <section id="view-search" class="view">
+                <input id="searchInput" class="search-input" type="search" placeholder="Rechercher un produit..." autocomplete="off">
+                <div class="scope-toggle" role="group" aria-label="Périmètre de recherche">
+                    <button type="button" class="scope-btn active" data-scope="active">Liste active</button>
+                    <button type="button" class="scope-btn" data-scope="all">Toutes les listes</button>
+                </div>
+                <div id="searchResults" class="items-list"></div>
+                <div id="searchEmpty" class="empty-state" style="display: none;">
+                    <p class="empty-desc" style="margin: 0;">Aucun article ne correspond à votre recherche.</p>
+                </div>
+            </section>
+
+            <!-- Onglet 3 : Partage -->
+            <section id="view-share" class="view">
+                <div class="share-card">
+                    <h2 id="shareListTitle">Partager la liste</h2>
+                    <p>Code de partage pour Romain &amp; Emilie :</p>
+                    <div class="code-display">
+                        <span id="shareCodeValue" class="code-value">------</span>
+                        <button type="button" id="copyCodeBtn" class="btn-small">Copier le code</button>
+                    </div>
+                    <button type="button" id="copyTextBtn" class="btn-primary">Copier la liste en texte</button>
+                    <button type="button" id="shareNativeBtn" class="btn-secondary">Partager</button>
+                </div>
+
+                <div class="share-card">
+                    <h2>📲 Installer en plein écran (PWA)</h2>
+                    <p>Ajoutez <strong>Nos Courses</strong> sur votre écran d'accueil pour l'ouvrir sans barre d'adresse :</p>
+                    <ul class="pwa-guide-list">
+                        <li><strong>iPhone (Safari) :</strong> touchez <em>Partager</em> puis <em>« Sur l'écran d'accueil »</em>.</li>
+                        <li><strong>Android (Chrome) :</strong> touchez le menu <em>⋮</em> puis <em>« Installer l'application »</em>.</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+
+        <!-- Barre fixe en bas : ajout rapide + navigation 3 onglets -->
+        <div class="bottom-dock">
+            <div id="quickAddArea" class="quick-add-area">
+                <div id="voiceStatusPill" class="voice-status-pill" aria-live="polite">
+                    <span class="voice-status-text">
+                        <span class="voice-dot" aria-hidden="true"></span>
+                        <span>Écoute en cours… parlez maintenant</span>
+                    </span>
+                    <button type="button" id="voiceStopBtn" class="voice-stop-btn">Arrêter</button>
+                </div>
+                <div id="previewRow" class="preview-row">
+                    <span id="previewBadge" class="cat-badge cat-autre">📦 Autre (auto)</span>
+                </div>
+                <form id="addForm" class="add-form" novalidate>
+                    <input id="itemInput" class="add-input" type="text" placeholder="Ajouter un produit..." autocomplete="off" enterkeyhint="done">
+                    <button id="micBtn" class="mic-btn" type="button" aria-label="Ajouter par la voix" title="Ajouter par la voix">🎤</button>
+                    <button id="openOptionsBtn" class="opt-btn" type="button" aria-label="Options d'ajout">⚙</button>
+                    <button id="addBtn" class="add-btn" type="submit" aria-label="Ajouter">+</button>
+                </form>
+            </div>
+
+            <nav class="bottom-nav" aria-label="Navigation principale">
+                <button type="button" class="nav-btn active" data-tab="list">
+                    <span class="nav-icon">📋</span>
+                    <span>Liste</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="search">
+                    <span class="nav-icon">🔍</span>
+                    <span>Recherche</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="share">
+                    <span class="nav-icon">📤</span>
+                    <span>Partage</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Tiroir Mes listes -->
+        <div id="listsSheet" class="sheet-overlay" role="dialog" aria-modal="true" aria-labelledby="listsSheetTitle">
+            <div class="sheet-panel">
+                <div class="sheet-handle"></div>
+                <h2 id="listsSheetTitle" class="sheet-title">Mes listes</h2>
+                <p class="sheet-subtitle">Touchez une liste pour l'ouvrir ou créez-en une nouvelle.</p>
+
+                <div id="listsContainer" class="lists-container"></div>
+
+                <div class="create-list-box">
+                    <h3 id="listFormTitle" class="create-list-title">Nouvelle liste</h3>
+                    <div id="emojiPicker" class="emoji-picker"></div>
+                    <form id="listForm" class="new-list-form" novalidate>
+                        <input id="listNameInput" class="new-list-input" type="text" placeholder="Nom de la liste..." autocomplete="off">
+                        <button id="listFormSubmitBtn" type="submit" class="new-list-submit">Créer</button>
+                    </form>
+                    <div id="templatesRow" class="templates-row"></div>
+                </div>
+
+                <button type="button" id="closeListsSheetBtn" class="sheet-close">Fermer</button>
+            </div>
+        </div>
+
+        <!-- Tiroir Options d'ajout (quantité, rayon, auteur) -->
+        <div id="optionsSheet" class="sheet-overlay" role="dialog" aria-modal="true" aria-labelledby="optSheetTitle">
+            <div class="sheet-panel">
+                <div class="sheet-handle"></div>
+                <h2 id="optSheetTitle" class="sheet-title">Options d'ajout</h2>
+                <p class="sheet-subtitle">Quantité, rayon et personne pour le prochain article.</p>
+
+                <div class="opt-row">
+                    <span class="opt-label">Quantité</span>
+                    <div class="qty-control">
+                        <button type="button" id="optQtyMinus" class="qty-btn">−</button>
+                        <span id="optQtyVal" class="qty-val">1</span>
+                        <button type="button" id="optQtyPlus" class="qty-btn">+</button>
+                    </div>
+                </div>
+
+                <div class="opt-row">
+                    <span class="opt-label">Ajouté par</span>
+                    <div class="user-toggle">
+                        <button type="button" class="user-btn opt-author-btn" data-opt-author="Romain">Romain</button>
+                        <button type="button" class="user-btn opt-author-btn" data-opt-author="Emilie">Emilie</button>
+                    </div>
+                </div>
+
+                <div id="optCatGrid" class="sheet-grid"></div>
+                <button type="button" id="closeOptionsBtn" class="sheet-close">Valider et fermer</button>
+            </div>
+        </div>
+
+        <!-- Tiroir Changement de rayon d'un article -->
+        <div id="categorySheet" class="sheet-overlay" role="dialog" aria-modal="true" aria-labelledby="catSheetTitle">
+            <div class="sheet-panel">
+                <div class="sheet-handle"></div>
+                <h2 id="catSheetTitle" class="sheet-title">Changer de rayon</h2>
+                <p id="catSheetSubtitle" class="sheet-subtitle"></p>
+                <div id="catSheetGrid" class="sheet-grid"></div>
+                <button type="button" id="closeCatSheetBtn" class="sheet-close">Fermer</button>
+            </div>
+        </div>
+
+        <!-- Tiroir Dictée vocale (repli quand le micro direct est bloqué) -->
+        <div id="voiceFallbackSheet" class="sheet-overlay" role="dialog" aria-modal="true" aria-labelledby="voiceFallbackTitle">
+            <div class="sheet-panel">
+                <div class="sheet-handle"></div>
+                <h2 id="voiceFallbackTitle" class="sheet-title">🎤 Dictée vocale</h2>
+                <p class="sheet-subtitle">Le micro direct est bloqué par cet aperçu ou votre navigateur.</p>
+                <div id="voiceReasonBox" class="voice-reason-box"></div>
+                <textarea id="voiceFallbackInput" class="voice-fallback-textarea" placeholder="Ex : deux tomates, du lait, 3 pommes et du pain"></textarea>
+                <p class="voice-tip"><strong>Astuce :</strong> touchez le micro 🎤 du clavier de votre téléphone pour dicter !</p>
+                <div class="voice-examples" id="voiceExamples">
+                    <button type="button" class="voice-example-chip" data-voice-example="2 tomates, lait, pain">2 tomates, lait, pain</button>
+                    <button type="button" class="voice-example-chip" data-voice-example="pâtes, sauce tomate, parmesan">pâtes, sauce tomate, parmesan</button>
+                    <button type="button" class="voice-example-chip" data-voice-example="3 pommes et du beurre">3 pommes et du beurre</button>
+                </div>
+                <div class="voice-sheet-actions">
+                    <button type="button" id="voiceParseAddBtn" class="btn-primary">Analyser et ajouter</button>
+                    <button type="button" id="voiceRetryMicBtn" class="btn-secondary">Réessayer le micro</button>
+                </div>
+                <button type="button" id="closeVoiceFallbackBtn" class="sheet-close">Fermer</button>
+            </div>
+        </div>
+
+        <!-- Modale de victoire -->
+        <div id="victoryOverlay" class="victory-overlay" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+            <div class="victory-card">
+                <div class="victory-emoji" aria-hidden="true">🎉</div>
+                <h2 id="victoryTitle" class="victory-title">Bravo, tout est coché !</h2>
+                <p id="victorySubtitle" class="victory-subtitle">Romain &amp; Emilie ont fini les courses.</p>
+                <div id="victoryCountPill" class="victory-count-pill">0 article</div>
+                <div class="victory-actions">
+                    <button type="button" id="victoryClearBtn" class="btn-primary">Vider le panier</button>
+                    <button type="button" id="victoryContinueBtn" class="btn-secondary">Continuer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Couche de confettis pur CSS -->
+    <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            'use strict';
+
+            var CATEGORIES = [
+                { id: 'fruits-legumes', label: 'Fruits & Légumes', icon: '🍎', cls: 'cat-fruits-legumes' },
+                { id: 'frais', label: 'Frais', icon: '🧀', cls: 'cat-frais' },
+                { id: 'epicerie', label: 'Épicerie', icon: '🍝', cls: 'cat-epicerie' },
+                { id: 'boissons', label: 'Boissons', icon: '🥤', cls: 'cat-boissons' },
+                { id: 'hygiene', label: 'Hygiène & Entretien', icon: '🧼', cls: 'cat-hygiene' },
+                { id: 'autre', label: 'Autre', icon: '📦', cls: 'cat-autre' }
+            ];
+
+            var CAT_MAP = {};
+            for (var i = 0; i < CATEGORIES.length; i++) {
+                CAT_MAP[CATEGORIES[i].id] = CATEGORIES[i];
+            }
+
+            var AUTO_RULES = [
+                {
+                    id: 'hygiene',
+                    words: [
+                        'savon', 'shampoing', 'shampooing', 'dentifrice', 'brosse a dent', 'papier toilette', 'pq',
+                        'lessive', 'liquide vaisselle', 'vaisselle', 'eponge', 'sac poubelle', 'poubelle',
+                        'gel douche', 'deodorant', 'deo', 'essuie tout', 'sopalin', 'mouchoir', 'coton',
+                        'adoucissant', 'javel', 'nettoyant', 'desinfectant', 'lingette', 'aluminium',
+                        'film alimentaire', 'papier cuisson', 'rasoir', 'serviette'
+                    ]
+                },
+                {
+                    id: 'boissons',
+                    words: [
+                        'eau', 'jus', 'soda', 'coca', 'pepsi', 'biere', 'vin', 'limonade', 'sirop',
+                        'ice tea', 'the glace', 'champagne', 'cidre', 'perrier', 'badoit', 'evian',
+                        'volvic', 'cristaline', 'fanta', 'sprite', 'oasis', 'smoothie', 'boisson',
+                        'lait d avoine', 'lait d amande', 'lait de soja'
+                    ]
+                },
+                {
+                    id: 'frais',
+                    words: [
+                        'lait', 'oeuf', 'beurre', 'fromage', 'yaourt', 'yogourt', 'creme fraiche', 'creme liquide',
+                        'poulet', 'jambon', 'steak', 'saumon', 'poisson', 'viande', 'dinde', 'boeuf', 'porc',
+                        'lardon', 'saucisse', 'merguez', 'mozzarella', 'emmental', 'comte', 'camembert',
+                        'chevre', 'parmesan', 'feta', 'ricotta', 'mascarpone', 'charcuterie', 'tofu',
+                        'crevette', 'cabillaud', 'houmous', 'guacamole', 'skyr', 'fromage blanc'
+                    ]
+                },
+                {
+                    id: 'fruits-legumes',
+                    words: [
+                        'tomate', 'pomme', 'banane', 'carotte', 'oignon', 'salade', 'avocat', 'citron',
+                        'orange', 'fraise', 'courgette', 'pomme de terre', 'patate', 'poire', 'raisin',
+                        'poireau', 'aubergine', 'poivron', 'concombre', 'laitue', 'mache', 'roquette',
+                        'epinard', 'brocoli', 'chou', 'radis', 'champignon', 'ail', 'echalote', 'haricot vert',
+                        'melon', 'pasteque', 'mangue', 'ananas', 'kiwi', 'peche', 'abricot', 'cerise',
+                        'framboise', 'myrtille', 'clementine', 'mandarine', 'pamplemousse', 'persil', 'basilic',
+                        'fruit', 'legume'
+                    ]
+                },
+                {
+                    id: 'epicerie',
+                    words: [
+                        'pate', 'pates', 'riz', 'pain', 'baguette', 'farine', 'sucre', 'sel', 'poivre',
+                        'huile', 'vinaigre', 'cafe', 'the', 'tisane', 'chocolat', 'cereale', 'muesli',
+                        'sauce tomate', 'sauce', 'biscuit', 'gateau', 'brioche', 'conserve', 'thon',
+                        'moutarde', 'mayonnaise', 'ketchup', 'pesto', 'confiture', 'miel', 'chips',
+                        'lentille', 'pois chiche', 'semoule', 'quinoa', 'spaghetti', 'coquillette', 'penne',
+                        'nutella', 'cacao', 'levure', 'bouillon', 'olive', 'cornichon', 'compote', 'noix', 'amande'
+                    ]
+                }
+            ];
+
+            var SUGGESTIONS = ['Lait', 'Pain', 'Œufs', 'Pommes', 'Pâtes'];
+            var LIST_EMOJIS = ['🛒', '🥐', '🥂', '💊', '🏕️', '🏠', '🎉', '🐾', '🎁', '🚗'];
+            var LIST_TEMPLATES = [
+                { name: 'Apéro', emoji: '🥂' },
+                { name: 'Pharmacie', emoji: '💊' },
+                { name: 'Weekend', emoji: '🏕️' }
+            ];
+
+            var STORAGE_KEYS = {
+                lists: 'nos_courses_v4_lists',
+                activeListId: 'nos_courses_v4_active_list_id',
+                memory: 'nos_courses_v4_memory',
+                author: 'nos_courses_v4_author'
+            };
+
+            var memoryFallback = {};
+
+            function safeGet(key, fallback) {
+                try {
+                    var raw = window.localStorage.getItem(key);
+                    if (raw !== null) {
+                        return JSON.parse(raw);
+                    }
+                } catch (err) {
+                    if (Object.prototype.hasOwnProperty.call(memoryFallback, key)) {
+                        return memoryFallback[key];
+                    }
+                }
+                return fallback;
+            }
+
+            function safeSet(key, value) {
+                memoryFallback[key] = value;
+                try {
+                    window.localStorage.setItem(key, JSON.stringify(value));
+                } catch (err) {
+                    // Fallback en mémoire si localStorage est bloqué
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function generateId() {
+                return Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+            }
+
+            function generateCode() {
+                var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                var out = '';
+                for (var i = 0; i < 6; i++) {
+                    out += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return out;
+            }
+
+            function normalizeText(text) {
+                var s = String(text || '').toLowerCase();
+                if (typeof s.normalize === 'function') {
+                    s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                }
+                return s
+                    .replace(/['’]/g, ' ')
+                    .replace(/[^a-z0-9\s-]/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            function normalizeAuthor(author) {
+                return author === 'Emilie' ? 'Emilie' : 'Romain';
+            }
+
+            var state = {
+                lists: [],
+                activeListId: null,
+                memory: {},
+                author: 'Romain',
+                tab: 'list',
+                filter: 'all',
+                search: '',
+                searchScope: 'active',
+                cartCollapsed: false,
+                pendingQty: 1,
+                pendingCat: 'auto',
+                editingItemId: null,
+                selectedEmoji: '🛒',
+                renamingListId: null,
+                confirmDeleteId: null
+            };
+
+            function getActiveList() {
+                for (var i = 0; i < state.lists.length; i++) {
+                    if (state.lists[i].id === state.activeListId) {
+                        return state.lists[i];
+                    }
+                }
+                if (state.lists.length > 0) {
+                    state.activeListId = state.lists[0].id;
+                    return state.lists[0];
+                }
+                return null;
+            }
+
+            function detectCategory(rawName) {
+                var norm = normalizeText(rawName);
+                if (!norm) return 'autre';
+
+                if (state.memory[norm] && CAT_MAP[state.memory[norm]]) {
+                    return state.memory[norm];
+                }
+
+                var singular = norm.split(' ').map(function (w) {
+                    return (w.length > 3 && (w.slice(-1) === 's' || w.slice(-1) === 'x')) ? w.slice(0, -1) : w;
+                }).join(' ');
+
+                var bestId = 'autre';
+                var bestScore = 0;
+
+                for (var i = 0; i < AUTO_RULES.length; i++) {
+                    var rule = AUTO_RULES[i];
+                    for (var j = 0; j < rule.words.length; j++) {
+                        var kw = normalizeText(rule.words[j]);
+                        var score = 0;
+                        if (norm === kw || singular === kw) {
+                            score = 100 + kw.length;
+                        } else if (norm.indexOf(kw) !== -1 || singular.indexOf(kw) !== -1) {
+                            score = 50 + kw.length;
+                        }
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestId = rule.id;
+                        }
+                    }
+                }
+                return bestId;
+            }
+
+            function persistState() {
+                safeSet(STORAGE_KEYS.lists, state.lists);
+                safeSet(STORAGE_KEYS.activeListId, state.activeListId);
+                safeSet(STORAGE_KEYS.memory, state.memory);
+                safeSet(STORAGE_KEYS.author, state.author);
+            }
+
+            var toastTimer = null;
+            function showToast(msg) {
+                var el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add('visible');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    el.classList.remove('visible');
+                }, 1900);
+            }
+
+            function copyText(text) {
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).catch(function () {});
+                    }
+                } catch (err) {
+                    // Fallback textarea ci-dessous
+                }
+
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                } catch (err) {
+                    // Rien de bloquant
+                }
+                document.body.removeChild(ta);
+            }
+
+            // Confettis pur CSS (non-bloquants)
+            var confettiTimer = null;
+            function stopConfetti() {
+                if (confettiTimer) {
+                    clearTimeout(confettiTimer);
+                    confettiTimer = null;
+                }
+                var layer = document.getElementById('confettiLayer');
+                if (layer) {
+                    layer.classList.remove('active');
+                    layer.innerHTML = '';
+                }
+            }
+
+            function launchConfetti() {
+                var layer = document.getElementById('confettiLayer');
+                if (!layer) return;
+                stopConfetti();
+                layer.classList.add('active');
+
+                var colors = ['#059669', '#34d399', '#fbbf24', '#f97316', '#38bdf8', '#ec4899'];
+                var frag = document.createDocumentFragment();
+                var count = 55;
+
+                for (var i = 0; i < count; i++) {
+                    var piece = document.createElement('div');
+                    piece.className = 'confetti-piece';
+                    piece.style.left = (Math.random() * 100).toFixed(2) + '%';
+                    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    piece.style.width = (Math.floor(Math.random() * 6) + 7) + 'px';
+                    piece.style.height = (Math.floor(Math.random() * 7) + 9) + 'px';
+                    piece.style.animationDuration = (2.1 + Math.random() * 1.4).toFixed(2) + 's';
+                    piece.style.animationDelay = (Math.random() * 0.45).toFixed(2) + 's';
+                    piece.style.setProperty('--drift', Math.round((Math.random() - 0.5) * 140) + 'px');
+                    piece.style.setProperty('--rot', Math.round(360 + Math.random() * 540) + 'deg');
+                    frag.appendChild(piece);
+                }
+
+                layer.appendChild(frag);
+                confettiTimer = setTimeout(stopConfetti, 4000);
+            }
+
+            function openVictory(totalChecked) {
+                var activeList = getActiveList();
+                var listName = activeList ? activeList.name : 'votre liste';
+                document.getElementById('victorySubtitle').textContent = 'Romain & Emilie ont terminé « ' + listName + ' ».';
+                document.getElementById('victoryCountPill').textContent = totalChecked + ' article' + (totalChecked > 1 ? 's' : '') + ' coché' + (totalChecked > 1 ? 's' : '');
+                document.getElementById('victoryOverlay').classList.add('open');
+                launchConfetti();
+            }
+
+            function closeVictory() {
+                document.getElementById('victoryOverlay').classList.remove('open');
+                stopConfetti();
+            }
+
+            // Gestion des articles
+            function findItemAndList(itemId, listId) {
+                var i, j;
+                if (listId) {
+                    for (i = 0; i < state.lists.length; i++) {
+                        if (state.lists[i].id === listId) {
+                            for (j = 0; j < state.lists[i].items.length; j++) {
+                                if (state.lists[i].items[j].id === itemId) {
+                                    return { list: state.lists[i], item: state.lists[i].items[j], index: j };
+                                }
+                            }
+                        }
+                    }
+                }
+                for (i = 0; i < state.lists.length; i++) {
+                    for (j = 0; j < state.lists[i].items.length; j++) {
+                        if (state.lists[i].items[j].id === itemId) {
+                            return { list: state.lists[i], item: state.lists[i].items[j], index: j };
+                        }
+                    }
+                }
+                return null;
+            }
+
+            function addItem(rawName) {
+                var activeList = getActiveList();
+                if (!activeList) return;
+                var name = String(rawName || '').trim();
+                if (!name) return;
+
+                var catId = state.pendingCat === 'auto' ? detectCategory(name) : state.pendingCat;
+                var cat = CAT_MAP[catId] || CAT_MAP.autre;
+
+                if (state.pendingCat !== 'auto') {
+                    var norm = normalizeText(name);
+                    if (norm) state.memory[norm] = catId;
+                }
+
+                activeList.items.unshift({
+                    id: generateId(),
+                    name: name,
+                    qty: state.pendingQty || 1,
+                    category: catId,
+                    checked: false,
+                    author: state.author
+                });
+
+                state.pendingQty = 1;
+                state.pendingCat = 'auto';
+                persistState();
+
+                var input = document.getElementById('itemInput');
+                if (input) input.value = '';
+                updatePreview('');
+                if (state.tab !== 'list') switchTab('list');
+                render();
+                showToast('Ajouté : ' + name + ' (' + cat.label + ')');
+            }
+
+            // Analyse intelligente d'une phrase dictée en français
+            var FRENCH_NUMBERS = {
+                'un': 1,
+                'une': 1,
+                'deux': 2,
+                'trois': 3,
+                'quatre': 4,
+                'cinq': 5,
+                'six': 6,
+                'sept': 7,
+                'huit': 8,
+                'neuf': 9,
+                'dix': 10,
+                'onze': 11,
+                'douze': 12
+            };
+
+            function parseSpokenItems(transcript) {
+                var raw = String(transcript || '')
+                    .replace(/[.!?:]+$/g, '')
+                    .trim();
+                if (!raw) return [];
+
+                var parts = raw.split(/\s*(?:,|;|\bet\b|\bpuis\b|\bensuite\b)\s*/i);
+                var results = [];
+
+                for (var i = 0; i < parts.length; i++) {
+                    var part = parts[i].trim();
+                    if (!part) continue;
+
+                    // Retirer les mots d'introduction courants
+                    part = part.replace(/^(?:ajoute(?:\s+moi)?|mets(?:\s+moi)?|prends(?:\s+moi)?|il\s+faut|ach[èe]te)\s+/i, '');
+                    // Retirer les articles partitifs / définis / indéfinis en début de segment
+                    part = part.replace(/^(?:un\s+peu\s+de|un\s+peu\s+d['’]|de\s+la|de\s+l['’]|des|du|de|d['’]|le|la|les)\s+/i, '');
+                    part = part.trim();
+                    if (!part) continue;
+
+                    var qty = 1;
+                    var qtyMatch = part.match(/^(\d{1,2})\s+(.+)$/);
+                    if (qtyMatch) {
+                        qty = Math.min(99, Math.max(1, parseInt(qtyMatch[1], 10) || 1));
+                        part = qtyMatch[2].trim();
+                    } else {
+                        var wordMatch = part.match(/^(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze)\s+(.+)$/i);
+                        if (wordMatch) {
+                            var numKey = wordMatch[1].toLowerCase();
+                            qty = FRENCH_NUMBERS[numKey] || 1;
+                            part = wordMatch[2].trim();
+                        }
+                    }
+
+                    // Nettoyer un éventuel article restant après la quantité
+                    part = part.replace(/^(?:de\s+la|de\s+l['’]|des|du|de|d['’]|le|la|les)\s+/i, '').trim();
+                    if (!part) continue;
+
+                    var cleanName = part.charAt(0).toUpperCase() + part.slice(1);
+                    results.push({ name: cleanName, qty: qty });
+                }
+
+                return results;
+            }
+
+            function addSpokenItems(transcript) {
+                var activeList = getActiveList();
+                if (!activeList) return false;
+                var parsed = parseSpokenItems(transcript);
+                if (parsed.length === 0) {
+                    showToast('Aucun produit reconnu, réessayez.');
+                    return false;
+                }
+
+                var summary = [];
+                for (var i = parsed.length - 1; i >= 0; i--) {
+                    var entry = parsed[i];
+                    var catId = detectCategory(entry.name);
+                    activeList.items.unshift({
+                        id: generateId(),
+                        name: entry.name,
+                        qty: entry.qty,
+                        category: catId,
+                        checked: false,
+                        author: state.author
+                    });
+                }
+
+                for (var j = 0; j < parsed.length; j++) {
+                    var itemSummary = parsed[j].name + (parsed[j].qty > 1 ? ' (×' + parsed[j].qty + ')' : '');
+                    summary.push(itemSummary);
+                }
+
+                persistState();
+                var input = document.getElementById('itemInput');
+                if (input) input.value = '';
+                updatePreview('');
+                if (state.tab !== 'list') switchTab('list');
+                render();
+                showToast('Ajouté : ' + summary.join(', '));
+                return true;
+            }
+
+            // Tiroir de secours Dictée vocale
+            function openVoiceFallback(reason) {
+                setListeningUI(false);
+                var reasonBox = document.getElementById('voiceReasonBox');
+                if (reasonBox) {
+                    reasonBox.textContent = reason || 'Utilisez le champ ci-dessous pour dicter ou saisir plusieurs produits à la fois.';
+                }
+                var sheet = document.getElementById('voiceFallbackSheet');
+                if (sheet) sheet.classList.add('open');
+
+                var fallbackInput = document.getElementById('voiceFallbackInput');
+                if (fallbackInput) {
+                    setTimeout(function () {
+                        try {
+                            fallbackInput.focus();
+                        } catch (err) {
+                            // Focus optionnel
+                        }
+                    }, 80);
+                }
+            }
+
+            function closeVoiceFallback() {
+                var sheet = document.getElementById('voiceFallbackSheet');
+                if (sheet) sheet.classList.remove('open');
+            }
+
+            // Reconnaissance vocale Web Speech API
+            var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+            var recognition = null;
+            var isListening = false;
+            var finalTranscript = '';
+
+            function setListeningUI(active) {
+                isListening = active;
+                var micBtn = document.getElementById('micBtn');
+                var pill = document.getElementById('voiceStatusPill');
+                if (micBtn) {
+                    micBtn.classList.toggle('listening', active);
+                    micBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                }
+                if (pill) {
+                    pill.classList.toggle('visible', active);
+                }
+            }
+
+            function stopVoiceInput() {
+                if (recognition && isListening) {
+                    try {
+                        recognition.stop();
+                    } catch (err) {
+                        setListeningUI(false);
+                    }
+                } else {
+                    setListeningUI(false);
+                }
+            }
+
+            function startVoiceInput() {
+                if (!SpeechRecognitionCtor) {
+                    openVoiceFallback('Votre navigateur ne prend pas en charge la reconnaissance vocale directe (Web Speech API).');
+                    return;
+                }
+
+                if (isListening) {
+                    stopVoiceInput();
+                    return;
+                }
+
+                try {
+                    recognition = new SpeechRecognitionCtor();
+                    recognition.lang = 'fr-FR';
+                    recognition.interimResults = true;
+                    recognition.continuous = false;
+                    finalTranscript = '';
+
+                    recognition.onstart = function () {
+                        setListeningUI(true);
+                    };
+
+                    recognition.onresult = function (event) {
+                        var interim = '';
+                        var builtFinal = '';
+                        for (var i = event.resultIndex; i < event.results.length; i++) {
+                            var chunk = event.results[i][0].transcript;
+                            if (event.results[i].isFinal) {
+                                builtFinal += chunk;
+                            } else {
+                                interim += chunk;
+                            }
+                        }
+                        if (builtFinal) {
+                            finalTranscript += (finalTranscript ? ' ' : '') + builtFinal.trim();
+                        }
+                        var displayVal = (finalTranscript + (interim ? ' ' + interim : '')).trim();
+                        var input = document.getElementById('itemInput');
+                        if (input && displayVal) {
+                            input.value = displayVal;
+                            updatePreview(displayVal);
+                        }
+                    };
+
+                    recognition.onerror = function (event) {
+                        var code = event && event.error ? event.error : '';
+                        setListeningUI(false);
+
+                        if (code === 'no-speech') {
+                            showToast('Aucune voix détectée, réessayez.');
+                            return;
+                        }
+                        if (code === 'not-allowed' || code === 'service-not-allowed') {
+                            openVoiceFallback('Permission micro refusée ou bloquée par un aperçu intégré (iframe sans autorisation microphone).');
+                        } else if (code === 'audio-capture') {
+                            openVoiceFallback('Aucun microphone détecté sur cet appareil.');
+                        } else if (code === 'network') {
+                            openVoiceFallback('Erreur réseau : la dictée vocale directe nécessite une connexion stable.');
+                        } else if (code === 'aborted') {
+                            openVoiceFallback('La dictée vocale directe a été interrompue.');
+                        } else {
+                            openVoiceFallback('Une erreur est survenue avec le microphone direct.');
+                        }
+                    };
+
+                    recognition.onend = function () {
+                        var captured = finalTranscript.trim();
+                        finalTranscript = '';
+                        setListeningUI(false);
+                        if (captured) {
+                            addSpokenItems(captured);
+                        }
+                    };
+
+                    recognition.start();
+                } catch (err) {
+                    setListeningUI(false);
+                    openVoiceFallback('Impossible d’activer le microphone direct dans cet environnement.');
+                }
+            }
+
+            function stopVoiceInput() {
+                if (recognition && isListening) {
+                    try {
+                        recognition.stop();
+                    } catch (err) {
+                        setListeningUI(false);
+                    }
+                } else {
+                    setListeningUI(false);
+                }
+            }
+
+            function startVoiceInput() {
+                if (!SpeechRecognitionCtor) {
+                    showToast('Ajout vocal non supporté sur ce navigateur (Chrome/Safari recommandé).');
+                    return;
+                }
+
+                if (isListening) {
+                    stopVoiceInput();
+                    return;
+                }
+
+                try {
+                    recognition = new SpeechRecognitionCtor();
+                    recognition.lang = 'fr-FR';
+                    recognition.interimResults = true;
+                    recognition.continuous = false;
+                    finalTranscript = '';
+
+                    recognition.onstart = function () {
+                        setListeningUI(true);
+                    };
+
+                    recognition.onresult = function (event) {
+                        var interim = '';
+                        var builtFinal = '';
+                        for (var i = event.resultIndex; i < event.results.length; i++) {
+                            var chunk = event.results[i][0].transcript;
+                            if (event.results[i].isFinal) {
+                                builtFinal += chunk;
+                            } else {
+                                interim += chunk;
+                            }
+                        }
+                        if (builtFinal) {
+                            finalTranscript += (finalTranscript ? ' ' : '') + builtFinal.trim();
+                        }
+                        var displayVal = (finalTranscript + (interim ? ' ' + interim : '')).trim();
+                        var input = document.getElementById('itemInput');
+                        if (input && displayVal) {
+                            input.value = displayVal;
+                            updatePreview(displayVal);
+                        }
+                    };
+
+                    recognition.onerror = function (event) {
+                        var code = event && event.error ? event.error : '';
+                        if (code === 'not-allowed' || code === 'service-not-allowed') {
+                            showToast('Micro refusé : autorisez l’accès au microphone.');
+                        } else if (code === 'no-speech') {
+                            showToast('Aucune voix détectée, réessayez.');
+                        } else if (code === 'network') {
+                            showToast('Erreur réseau pendant la dictée vocale.');
+                        } else if (code === 'aborted') {
+                            showToast('Dictée vocale arrêtée.');
+                        } else {
+                            showToast('Impossible de démarrer l’ajout vocal.');
+                        }
+                        setListeningUI(false);
+                    };
+
+                    recognition.onend = function () {
+                        var captured = finalTranscript.trim();
+                        finalTranscript = '';
+                        setListeningUI(false);
+                        if (captured) {
+                            addSpokenItems(captured);
+                        }
+                    };
+
+                    recognition.start();
+                } catch (err) {
+                    setListeningUI(false);
+                    showToast('Impossible de démarrer l’ajout vocal.');
+                }
+            }
+
+            function changeQty(itemId, delta, listId) {
+                var found = findItemAndList(itemId, listId);
+                if (!found) return;
+                var next = (found.item.qty || 1) + delta;
+                if (next < 1) next = 1;
+                if (next > 99) next = 99;
+                found.item.qty = next;
+                persistState();
+                render();
+            }
+
+            function removeItem(itemId, listId) {
+                var found = findItemAndList(itemId, listId);
+                if (!found) return;
+                found.list.items.splice(found.index, 1);
+                persistState();
+                render();
+                showToast('Article supprimé');
+            }
+
+            function clearCart() {
+                var activeList = getActiveList();
+                if (!activeList) return;
+                activeList.items = activeList.items.filter(function (it) { return !it.checked; });
+                persistState();
+                render();
+                showToast('Panier vidé');
+            }
+
+            function updateItemCategory(itemId, newCatId) {
+                var found = findItemAndList(itemId, null);
+                if (!found) return;
+                found.item.category = newCatId;
+                var norm = normalizeText(found.item.name);
+                if (norm) state.memory[norm] = newCatId;
+                persistState();
+                render();
+                var cat = CAT_MAP[newCatId] || CAT_MAP.autre;
+                showToast('Rayon : ' + cat.label);
+            }
+
+            function updatePreview(text) {
+                var row = document.getElementById('previewRow');
+                var badge = document.getElementById('previewBadge');
+                if (!row || !badge) return;
+
+                var trimmed = String(text || '').trim();
+                var hasCustom = state.pendingCat !== 'auto' || state.pendingQty > 1;
+                if ((trimmed.length < 2 && !hasCustom) || state.tab !== 'list') {
+                    row.classList.remove('visible');
+                    return;
+                }
+
+                var catId = state.pendingCat === 'auto' ? detectCategory(trimmed) : state.pendingCat;
+                var cat = CAT_MAP[catId] || CAT_MAP.autre;
+                var suffix = state.pendingCat === 'auto' ? ' (auto)' : '';
+                var qtyTxt = state.pendingQty > 1 ? ' ×' + state.pendingQty : '';
+                badge.className = 'cat-badge ' + cat.cls;
+                badge.textContent = cat.icon + ' ' + cat.label + suffix + qtyTxt;
+                row.classList.add('visible');
+            }
+
+            function switchTab(tab) {
+                state.tab = tab;
+                var btns = document.querySelectorAll('.nav-btn');
+                for (var i = 0; i < btns.length; i++) {
+                    btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === tab);
+                }
+                document.getElementById('view-list').classList.toggle('active', tab === 'list');
+                document.getElementById('view-search').classList.toggle('active', tab === 'search');
+                document.getElementById('view-share').classList.toggle('active', tab === 'share');
+                document.getElementById('filtersRow').style.display = tab === 'list' ? 'flex' : 'none';
+                document.getElementById('quickAddArea').classList.toggle('hidden', tab !== 'list');
+                updatePreview(document.getElementById('itemInput').value);
+                render();
+            }
+
+            function buildItemHtml(item, originList) {
+                var cat = CAT_MAP[item.category] || CAT_MAP.autre;
+                var qty = item.qty || 1;
+                var listIdAttr = originList ? ' data-list-id="' + escapeHtml(originList.id) + '"' : '';
+                var showOrigin = originList && state.tab === 'search' && state.searchScope === 'all';
+                var originHtml = showOrigin
+                    ? '<span class="origin-badge">' + escapeHtml(originList.emoji) + ' ' + escapeHtml(originList.name) + '</span>'
+                    : '';
+
+                return (
+                    '<div class="item-card ' + (item.checked ? 'checked' : '') + '">' +
+                        '<button type="button" class="check-btn" data-action="toggle" data-id="' + escapeHtml(item.id) + '"' + listIdAttr + ' aria-label="Cocher">' +
+                            '<span class="check-circle">' + (item.checked ? '✓' : '') + '</span>' +
+                        '</button>' +
+                        '<div class="item-info">' +
+                            '<p class="item-name">' + escapeHtml(item.name) + '</p>' +
+                            '<div class="item-meta">' +
+                                '<button type="button" class="cat-badge ' + cat.cls + '" data-action="edit-cat" data-id="' + escapeHtml(item.id) + '"' + listIdAttr + '>' +
+                                    cat.icon + ' ' + escapeHtml(cat.label) +
+                                '</button>' +
+                                originHtml +
+                                '<span class="author-tag">' + escapeHtml(normalizeAuthor(item.author)) + '</span>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="item-actions">' +
+                            (item.checked ? '' :
+                                '<div class="qty-control">' +
+                                    '<button type="button" class="qty-btn" data-action="minus" data-id="' + escapeHtml(item.id) + '"' + listIdAttr + ' aria-label="Diminuer">−</button>' +
+                                    '<span class="qty-val">' + qty + '</span>' +
+                                    '<button type="button" class="qty-btn" data-action="plus" data-id="' + escapeHtml(item.id) + '"' + listIdAttr + ' aria-label="Augmenter">+</button>' +
+                                '</div>'
+                            ) +
+                            '<button type="button" class="delete-btn" data-action="delete" data-id="' + escapeHtml(item.id) + '"' + listIdAttr + ' aria-label="Supprimer">×</button>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }
+
+            function renderFilterChips() {
+                var container = document.getElementById('filtersRow');
+                if (!container) return;
+                var html = '<button type="button" class="filter-chip ' + (state.filter === 'all' ? 'active' : '') + '" data-filter="all">Toutes</button>';
+                for (var i = 0; i < CATEGORIES.length; i++) {
+                    var c = CATEGORIES[i];
+                    html += '<button type="button" class="filter-chip ' + (state.filter === c.id ? 'active' : '') + '" data-filter="' + c.id + '">' + c.icon + ' ' + escapeHtml(c.label) + '</button>';
+                }
+                container.innerHTML = html;
+            }
+
+            function render() {
+                var activeList = getActiveList();
+                if (!activeList) return;
+
+                // Header
+                document.getElementById('activeListEmoji').textContent = activeList.emoji;
+                document.getElementById('activeListName').textContent = activeList.name;
+
+                var userBtns = document.querySelectorAll('.user-btn[data-author]');
+                for (var u = 0; u < userBtns.length; u++) {
+                    userBtns[u].classList.toggle('active', userBtns[u].getAttribute('data-author') === state.author);
+                }
+
+                // Progress bar
+                var toBuyAll = activeList.items.filter(function (i) { return !i.checked; });
+                var checkedAll = activeList.items.filter(function (i) { return i.checked; });
+                var totalAll = activeList.items.length;
+                var pct = totalAll > 0 ? Math.round((checkedAll.length / totalAll) * 100) : 0;
+                var isComplete = totalAll > 0 && toBuyAll.length === 0;
+
+                document.getElementById('progressLabel').textContent = checkedAll.length + ' / ' + totalAll + ' article' + (totalAll > 1 ? 's' : '');
+                document.getElementById('progressPercent').textContent = pct + '%';
+                var fillEl = document.getElementById('progressFill');
+                fillEl.style.width = pct + '%';
+                fillEl.classList.toggle('complete', isComplete);
+                document.getElementById('replayVictoryBtn').classList.toggle('visible', isComplete);
+
+                // Filtres
+                renderFilterChips();
+
+                // Onglet Liste
+                var toBuy = state.filter === 'all' ? toBuyAll : toBuyAll.filter(function (i) { return i.category === state.filter; });
+                var checked = state.filter === 'all' ? checkedAll : checkedAll.filter(function (i) { return i.category === state.filter; });
+
+                document.getElementById('emptyState').style.display = totalAll === 0 ? 'block' : 'none';
+                document.getElementById('toBuySection').style.display = toBuy.length > 0 ? 'block' : 'none';
+                document.getElementById('toBuyCount').textContent = toBuy.length;
+                document.getElementById('toBuyList').innerHTML = toBuy.map(function (it) { return buildItemHtml(it, activeList); }).join('');
+
+                document.getElementById('cartSection').style.display = checked.length > 0 ? 'block' : 'none';
+                document.getElementById('checkedCount').textContent = checked.length;
+                document.getElementById('cartChevron').textContent = state.cartCollapsed ? '▶' : '▼';
+                var checkedListEl = document.getElementById('checkedList');
+                checkedListEl.style.display = state.cartCollapsed ? 'none' : 'flex';
+                checkedListEl.innerHTML = checked.map(function (it) { return buildItemHtml(it, activeList); }).join('');
+
+                // Onglet Recherche
+                var scopeBtns = document.querySelectorAll('.scope-btn');
+                for (var s = 0; s < scopeBtns.length; s++) {
+                    scopeBtns[s].classList.toggle('active', scopeBtns[s].getAttribute('data-scope') === state.searchScope);
+                }
+
+                var q = normalizeText(state.search);
+                var searchSource = state.searchScope === 'all' ? state.lists : [activeList];
+                var matches = [];
+                for (var li = 0; li < searchSource.length; li++) {
+                    var listObj = searchSource[li];
+                    for (var ii = 0; ii < listObj.items.length; ii++) {
+                        var item = listObj.items[ii];
+                        if (!q) {
+                            matches.push({ item: item, list: listObj });
+                        } else {
+                            var cat = CAT_MAP[item.category] || CAT_MAP.autre;
+                            if (normalizeText(item.name).indexOf(q) !== -1 || normalizeText(cat.label).indexOf(q) !== -1) {
+                                matches.push({ item: item, list: listObj });
+                            }
+                        }
+                    }
+                }
+                document.getElementById('searchResults').innerHTML = matches.map(function (m) { return buildItemHtml(m.item, m.list); }).join('');
+                document.getElementById('searchEmpty').style.display = matches.length === 0 ? 'block' : 'none';
+
+                // Onglet Partage
+                document.getElementById('shareListTitle').textContent = activeList.emoji + ' Partager « ' + activeList.name + ' »';
+                document.getElementById('shareCodeValue').textContent = activeList.code;
+            }
+
+            // Tiroir Mes listes
+            function renderListsSheet() {
+                var container = document.getElementById('listsContainer');
+                var html = '';
+                for (var i = 0; i < state.lists.length; i++) {
+                    var l = state.lists[i];
+                    var total = l.items.length;
+                    var done = l.items.filter(function (it) { return it.checked; }).length;
+                    var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                    var isActive = l.id === state.activeListId;
+                    var isConfirming = state.confirmDeleteId === l.id;
+                    var canDelete = state.lists.length > 1;
+                    var meta = total === 0
+                        ? '0 article'
+                        : done + ' / ' + total + ' article' + (total > 1 ? 's' : '');
+
+                    html += (
+                        '<div class="list-row ' + (isActive ? 'active' : '') + '">' +
+                            '<div class="list-row-top">' +
+                                '<button type="button" class="list-select-area" data-list-action="select" data-id="' + escapeHtml(l.id) + '">' +
+                                    '<div class="list-row-emoji">' + escapeHtml(l.emoji) + '</div>' +
+                                    '<div class="list-row-info">' +
+                                        '<p class="list-row-name">' + escapeHtml(l.name) + '</p>' +
+                                        '<p class="list-row-meta">' + escapeHtml(meta) + '</p>' +
+                                        '<div class="mini-progress-track">' +
+                                            '<div class="mini-progress-fill" style="width:' + pct + '%"></div>' +
+                                        '</div>' +
+                                    '</div>' +
+                                '</button>' +
+                                '<div class="list-row-actions">' +
+                                    '<button type="button" class="icon-action-btn" data-list-action="rename" data-id="' + escapeHtml(l.id) + '" aria-label="Renommer">✏️</button>' +
+                                    '<button type="button" class="icon-action-btn" data-list-action="ask-delete" data-id="' + escapeHtml(l.id) + '" aria-label="Supprimer"' + (canDelete ? '' : ' disabled') + '>🗑</button>' +
+                                '</div>' +
+                            '</div>' +
+                            (isConfirming
+                                ? '<div class="confirm-inline">' +
+                                    '<span>Supprimer ?</span>' +
+                                    '<div class="confirm-inline-btns">' +
+                                        '<button type="button" class="confirm-btn-yes" data-list-action="confirm-delete" data-id="' + escapeHtml(l.id) + '">Confirmer</button>' +
+                                        '<button type="button" class="confirm-btn-no" data-list-action="cancel-delete" data-id="' + escapeHtml(l.id) + '">Annuler</button>' +
+                                    '</div>' +
+                                  '</div>'
+                                : '') +
+                        '</div>'
+                    );
+                }
+                container.innerHTML = html;
+
+                var isRenaming = Boolean(state.renamingListId);
+                document.getElementById('listFormTitle').textContent = isRenaming ? 'Renommer la liste' : 'Nouvelle liste';
+                document.getElementById('listFormSubmitBtn').textContent = isRenaming ? 'Enregistrer' : 'Créer';
+
+                document.getElementById('emojiPicker').innerHTML = LIST_EMOJIS.map(function (em) {
+                    return '<button type="button" class="emoji-btn ' + (state.selectedEmoji === em ? 'selected' : '') + '" data-pick-emoji="' + escapeHtml(em) + '">' + escapeHtml(em) + '</button>';
+                }).join('');
+
+                var tplRow = document.getElementById('templatesRow');
+                tplRow.style.display = isRenaming ? 'none' : 'flex';
+                tplRow.innerHTML = LIST_TEMPLATES.map(function (t) {
+                    return '<button type="button" class="template-chip" data-tpl-name="' + escapeHtml(t.name) + '" data-tpl-emoji="' + escapeHtml(t.emoji) + '">' + escapeHtml(t.name) + ' ' + escapeHtml(t.emoji) + '</button>';
+                }).join('');
+            }
+
+            function openListsSheet() {
+                state.renamingListId = null;
+                state.confirmDeleteId = null;
+                state.selectedEmoji = '🛒';
+                document.getElementById('listNameInput').value = '';
+                renderListsSheet();
+                document.getElementById('listsSheet').classList.add('open');
+            }
+
+            function closeListsSheet() {
+                document.getElementById('listsSheet').classList.remove('open');
+                state.renamingListId = null;
+                state.confirmDeleteId = null;
+            }
+
+            function createList(name, emoji) {
+                var cleanName = String(name || '').trim();
+                if (!cleanName) {
+                    showToast('Entrez un nom de liste');
+                    return;
+                }
+                var newList = {
+                    id: generateId(),
+                    name: cleanName,
+                    emoji: emoji || '🛒',
+                    code: generateCode(),
+                    items: []
+                };
+                state.lists.push(newList);
+                state.activeListId = newList.id;
+                state.filter = 'all';
+                persistState();
+                render();
+                closeListsSheet();
+                showToast('Liste créée : ' + newList.name);
+            }
+
+            // Tiroir Options d'ajout
+            function renderOptionsSheet() {
+                document.getElementById('optQtyVal').textContent = state.pendingQty;
+                var authorBtns = document.querySelectorAll('.opt-author-btn');
+                for (var i = 0; i < authorBtns.length; i++) {
+                    authorBtns[i].classList.toggle('active', authorBtns[i].getAttribute('data-opt-author') === state.author);
+                }
+
+                var html = '<button type="button" class="sheet-cat-btn ' + (state.pendingCat === 'auto' ? 'selected' : '') + '" data-opt-cat="auto"><span>✨</span><span>Automatique</span></button>';
+                for (var j = 0; j < CATEGORIES.length; j++) {
+                    var c = CATEGORIES[j];
+                    html += '<button type="button" class="sheet-cat-btn ' + (state.pendingCat === c.id ? 'selected' : '') + '" data-opt-cat="' + c.id + '"><span>' + c.icon + '</span><span>' + escapeHtml(c.label) + '</span></button>';
+                }
+                document.getElementById('optCatGrid').innerHTML = html;
+            }
+
+            function openOptionsSheet() {
+                renderOptionsSheet();
+                document.getElementById('optionsSheet').classList.add('open');
+            }
+
+            function closeOptionsSheet() {
+                document.getElementById('optionsSheet').classList.remove('open');
+                updatePreview(document.getElementById('itemInput').value);
+                render();
+            }
+
+            // Tiroir Changement de rayon d'un article
+            function openCategorySheet(itemId) {
+                var found = findItemAndList(itemId, null);
+                if (!found) return;
+                state.editingItemId = itemId;
+                document.getElementById('catSheetSubtitle').textContent = 'Pour : ' + found.item.name;
+                var html = '';
+                for (var i = 0; i < CATEGORIES.length; i++) {
+                    var c = CATEGORIES[i];
+                    html += '<button type="button" class="sheet-cat-btn ' + (found.item.category === c.id ? 'selected' : '') + '" data-choose-cat="' + c.id + '"><span>' + c.icon + '</span><span>' + escapeHtml(c.label) + '</span></button>';
+                }
+                document.getElementById('catSheetGrid').innerHTML = html;
+                document.getElementById('categorySheet').classList.add('open');
+            }
+
+            function closeCategorySheet() {
+                document.getElementById('categorySheet').classList.remove('open');
+                state.editingItemId = null;
+            }
+
+            function handleItemAction(e) {
+                var btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                var action = btn.getAttribute('data-action');
+                var id = btn.getAttribute('data-id');
+                var listId = btn.getAttribute('data-list-id');
+                if (!id) return;
+
+                if (action === 'toggle') toggleItem(id, listId);
+                else if (action === 'minus') changeQty(id, -1, listId);
+                else if (action === 'plus') changeQty(id, 1, listId);
+                else if (action === 'delete') removeItem(id, listId);
+                else if (action === 'edit-cat') openCategorySheet(id);
+            }
+
+            function buildShareText(activeList) {
+                var lines = [activeList.emoji + ' ' + activeList.name + ' (' + activeList.code + ')'];
+                var toBuy = activeList.items.filter(function (it) { return !it.checked; });
+                var done = activeList.items.filter(function (it) { return it.checked; });
+                if (toBuy.length > 0) {
+                    lines.push('', 'À acheter :');
+                    for (var i = 0; i < toBuy.length; i++) {
+                        var it = toBuy[i];
+                        var cat = CAT_MAP[it.category] || CAT_MAP.autre;
+                        lines.push('• ' + it.name + (it.qty > 1 ? ' ×' + it.qty : '') + ' (' + cat.label + ')');
+                    }
+                }
+                if (done.length > 0) {
+                    lines.push('', 'Dans le panier :');
+                    for (var j = 0; j < done.length; j++) {
+                        lines.push('✓ ' + done[j].name);
+                    }
+                }
+                return lines.join('\n');
+            }
+
+            function loadInitialData() {
+                var rawLists = safeGet(STORAGE_KEYS.lists, null);
+                if (Array.isArray(rawLists) && rawLists.length > 0) {
+                    state.lists = rawLists.map(function (l) {
+                        return {
+                            id: l.id || generateId(),
+                            name: String(l.name || 'Liste'),
+                            emoji: l.emoji || '🛒',
+                            code: l.code || generateCode(),
+                            items: Array.isArray(l.items) ? l.items.map(function (it) {
+                                return {
+                                    id: it.id || generateId(),
+                                    name: String(it.name || ''),
+                                    qty: it.qty || 1,
+                                    category: CAT_MAP[it.category] ? it.category : 'autre',
+                                    checked: Boolean(it.checked),
+                                    author: normalizeAuthor(it.author)
+                                };
+                            }) : []
+                        };
+                    });
+                    state.activeListId = safeGet(STORAGE_KEYS.activeListId, state.lists[0].id);
+                } else {
+                    state.lists = [
+                        {
+                            id: 'list-courses-semaine',
+                            name: 'Courses semaine',
+                            emoji: '🛒',
+                            code: generateCode(),
+                            items: [
+                                { id: generateId(), name: 'Tomates', qty: 1, category: 'fruits-legumes', checked: false, author: 'Romain' },
+                                { id: generateId(), name: 'Lait', qty: 2, category: 'frais', checked: false, author: 'Emilie' },
+                                { id: generateId(), name: 'Pain', qty: 1, category: 'epicerie', checked: false, author: 'Romain' }
+                            ]
+                        },
+                        {
+                            id: 'list-petit-dejeuner',
+                            name: 'Petit-déjeuner',
+                            emoji: '🥐',
+                            code: generateCode(),
+                            items: [
+                                { id: generateId(), name: 'Café', qty: 1, category: 'epicerie', checked: false, author: 'Emilie' },
+                                { id: generateId(), name: 'Beurre', qty: 1, category: 'frais', checked: false, author: 'Romain' }
+                            ]
+                        }
+                    ];
+                    state.activeListId = state.lists[0].id;
+                    persistState();
+                }
+
+                var rawMem = safeGet(STORAGE_KEYS.memory, {});
+                state.memory = (rawMem && typeof rawMem === 'object') ? rawMem : {};
+                state.author = normalizeAuthor(safeGet(STORAGE_KEYS.author, 'Romain'));
+            }
+
+            // Initialisation & attachement des événements
+            loadInitialData();
+
+            // Suggestions rapides
+            var sugContainer = document.getElementById('suggestionsContainer');
+            sugContainer.innerHTML = SUGGESTIONS.map(function (s) {
+                return '<button type="button" class="suggestion-btn" data-suggest="' + escapeHtml(s) + '">+ ' + escapeHtml(s) + '</button>';
+            }).join('');
+            sugContainer.addEventListener('click', function (e) {
+                var btn = e.target.closest('button[data-suggest]');
+                if (btn) addItem(btn.getAttribute('data-suggest'));
+            });
+
+            // Header : ouvrir Mes listes & toggle Romain/Emilie
+            document.getElementById('openListsBtn').addEventListener('click', openListsSheet);
+            var userBtns = document.querySelectorAll('.user-btn[data-author]');
+            for (var u = 0; u < userBtns.length; u++) {
+                userBtns[u].addEventListener('click', function () {
+                    state.author = this.getAttribute('data-author');
+                    persistState();
+                    render();
+                    showToast('Profil actif : ' + state.author);
+                });
+            }
+
+            // Tiroir Mes listes
+            document.getElementById('closeListsSheetBtn').addEventListener('click', closeListsSheet);
+            document.getElementById('listsSheet').addEventListener('click', function (e) {
+                if (e.target.id === 'listsSheet') closeListsSheet();
+            });
+            document.getElementById('listsContainer').addEventListener('click', function (e) {
+                var btn = e.target.closest('button[data-list-action]');
+                if (!btn) return;
+                var action = btn.getAttribute('data-list-action');
+                var id = btn.getAttribute('data-id');
+
+                if (action === 'select') {
+                    state.activeListId = id;
+                    state.filter = 'all';
+                    persistState();
+                    render();
+                    closeListsSheet();
+                    var active = getActiveList();
+                    if (active) showToast('Liste : ' + active.name);
+                } else if (action === 'rename') {
+                    for (var i = 0; i < state.lists.length; i++) {
+                        if (state.lists[i].id === id) {
+                            state.renamingListId = id;
+                            state.selectedEmoji = state.lists[i].emoji;
+                            document.getElementById('listNameInput').value = state.lists[i].name;
+                            renderListsSheet();
+                            document.getElementById('listNameInput').focus();
+                            break;
+                        }
+                    }
+                } else if (action === 'ask-delete') {
+                    if (state.lists.length <= 1) return;
+                    state.confirmDeleteId = id;
+                    renderListsSheet();
+                } else if (action === 'cancel-delete') {
+                    state.confirmDeleteId = null;
+                    renderListsSheet();
+                } else if (action === 'confirm-delete') {
+                    if (state.lists.length <= 1) return;
+                    state.lists = state.lists.filter(function (l) { return l.id !== id; });
+                    if (state.activeListId === id) {
+                        state.activeListId = state.lists[0].id;
+                    }
+                    state.confirmDeleteId = null;
+                    persistState();
+                    render();
+                    renderListsSheet();
+                    showToast('Liste supprimée');
+                }
+            });
+            document.getElementById('emojiPicker').addEventListener('click', function (e) {
+                var btn = e.target.closest('button[data-pick-emoji]');
+                if (!btn) return;
+                state.selectedEmoji = btn.getAttribute('data-pick-emoji');
+                renderListsSheet();
+            });
+            document.getElementById('listForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var val = document.getElementById('listNameInput').value.trim();
+                if (state.renamingListId) {
+                    if (!val) {
+                        showToast('Entrez un nom de liste');
+                        return;
+                    }
+                    for (var i = 0; i < state.lists.length; i++) {
+                        if (state.lists[i].id === state.renamingListId) {
+                            state.lists[i].name = val;
+                            state.lists[i].emoji = state.selectedEmoji;
+                            break;
+                        }
+                    }
+                    state.renamingListId = null;
+                    document.getElementById('listNameInput').value = '';
+                    persistState();
+                    render();
+                    renderListsSheet();
+                    showToast('Liste renommée');
+                } else {
+                    createList(val, state.selectedEmoji);
+                }
+            });
+            document.getElementById('templatesRow').addEventListener('click', function (e) {
+                var btn = e.target.closest('button[data-tpl-name]');
+                if (!btn) return;
+                createList(btn.getAttribute('data-tpl-name'), btn.getAttribute('data-tpl-emoji'));
+            });
+
+            // Filtres par rayon
+            document.getElementById('filtersRow').addEventListener('click', function (e) {
+                var chip = e.target.closest('button[data-filter]');
+                if (!chip) return;
+                state.filter = chip.getAttribute('data-filter');
+                render();
+            });
+
+            // Actions sur les articles (délégation)
+            document.getElementById('toBuyList').addEventListener('click', handleItemAction);
+            document.getElementById('checkedList').addEventListener('click', handleItemAction);
+            document.getElementById('searchResults').addEventListener('click', handleItemAction);
+
+            // Panier repliable & vider
+            document.getElementById('toggleCartBtn').addEventListener('click', function () {
+                state.cartCollapsed = !state.cartCollapsed;
+                render();
+            });
+            document.getElementById('clearCartBtn').addEventListener('click', clearCart);
+
+            // Barre d'ajout rapide
+            var itemInput = document.getElementById('itemInput');
+            document.getElementById('addForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                addItem(itemInput.value);
+            });
+            itemInput.addEventListener('input', function () {
+                updatePreview(itemInput.value);
+            });
+            document.getElementById('micBtn').addEventListener('click', startVoiceInput);
+            document.getElementById('voiceStopBtn').addEventListener('click', stopVoiceInput);
+            document.getElementById('openOptionsBtn').addEventListener('click', openOptionsSheet);
+
+            // Tiroir Options d'ajout
+            document.getElementById('optQtyMinus').addEventListener('click', function () {
+                if (state.pendingQty > 1) state.pendingQty--;
+                document.getElementById('optQtyVal').textContent = state.pendingQty;
+            });
+            document.getElementById('optQtyPlus').addEventListener('click', function () {
+                if (state.pendingQty < 99) state.pendingQty++;
+                document.getElementById('optQtyVal').textContent = state.pendingQty;
+            });
+            var optAuthorBtns = document.querySelectorAll('.opt-author-btn');
+            for (var oa = 0; oa < optAuthorBtns.length; oa++) {
+                optAuthorBtns[oa].addEventListener('click', function () {
+                    state.author = this.getAttribute('data-opt-author');
+                    persistState();
+                    renderOptionsSheet();
+                });
+            }
+            document.getElementById('optCatGrid').addEventListener('click', function (e) {
+                var btn = e.target.closest('button[data-opt-cat]');
+                if (!btn) return;
+                state.pendingCat = btn.getAttribute('data-opt-cat');
+                renderOptionsSheet();
+            });
+            document.getElementById('closeOptionsBtn').addEventListener('click', closeOptionsSheet);
+            document.getElementById('optionsSheet').addEventListener('click', function (e) {
+                if (e.target.id === 'optionsSheet') closeOptionsSheet();
+            });
+
+            // Tiroir Changement de rayon d'un article
+            document.getElementById('catSheetGrid').addEventListener('click', function (e) {
+                var btn = e.target.closest('button[data-choose-cat]');
+                if (!btn || !state.editingItemId) return;
+                updateItemCategory(state.editingItemId, btn.getAttribute('data-choose-cat'));
+                closeCategorySheet();
+            });
+            document.getElementById('closeCatSheetBtn').addEventListener('click', closeCategorySheet);
+            document.getElementById('categorySheet').addEventListener('click', function (e) {
+                if (e.target.id === 'categorySheet') closeCategorySheet();
+            });
+
+            // Tiroir Dictée vocale (repli)
+            document.getElementById('closeVoiceFallbackBtn').addEventListener('click', closeVoiceFallback);
+            document.getElementById('voiceFallbackSheet').addEventListener('click', function (e) {
+                if (e.target.id === 'voiceFallbackSheet') closeVoiceFallback();
+            });
+            document.getElementById('voiceExamples').addEventListener('click', function (e) {
+                var chip = e.target.closest('button[data-voice-example]');
+                if (!chip) return;
+                var input = document.getElementById('voiceFallbackInput');
+                if (input) {
+                    input.value = chip.getAttribute('data-voice-example');
+                    input.focus();
+                }
+            });
+            document.getElementById('voiceParseAddBtn').addEventListener('click', function () {
+                var input = document.getElementById('voiceFallbackInput');
+                var text = input ? input.value.trim() : '';
+                if (!text) {
+                    showToast('Dictez ou écrivez au moins un produit.');
+                    return;
+                }
+                if (addSpokenItems(text)) {
+                    input.value = '';
+                    closeVoiceFallback();
+                }
+            });
+            document.getElementById('voiceRetryMicBtn').addEventListener('click', function () {
+                closeVoiceFallback();
+                startVoiceInput();
+            });
+
+            // Recherche
+            document.getElementById('searchInput').addEventListener('input', function () {
+                state.search = this.value;
+                render();
+            });
+            var scopeBtns = document.querySelectorAll('.scope-btn');
+            for (var sb = 0; sb < scopeBtns.length; sb++) {
+                scopeBtns[sb].addEventListener('click', function () {
+                    state.searchScope = this.getAttribute('data-scope');
+                    render();
+                });
+            }
+
+            // Partage
+            document.getElementById('copyCodeBtn').addEventListener('click', function () {
+                var activeList = getActiveList();
+                if (!activeList) return;
+                copyText(activeList.code);
+                showToast('Code copié : ' + activeList.code);
+            });
+            document.getElementById('copyTextBtn').addEventListener('click', function () {
+                var activeList = getActiveList();
+                if (!activeList) return;
+                copyText(buildShareText(activeList));
+                showToast('Liste copiée !');
+            });
+            document.getElementById('shareNativeBtn').addEventListener('click', function () {
+                var activeList = getActiveList();
+                if (!activeList) return;
+                var text = buildShareText(activeList);
+                if (navigator.share) {
+                    navigator.share({
+                        title: activeList.name,
+                        text: text
+                    }).catch(function () {
+                        copyText(text);
+                        showToast('Liste copiée !');
+                    });
+                } else {
+                    copyText(text);
+                    showToast('Liste copiée !');
+                }
+            });
+
+            // Navigation 3 onglets
+            var navBtns = document.querySelectorAll('.nav-btn');
+            for (var nb = 0; nb < navBtns.length; nb++) {
+                navBtns[nb].addEventListener('click', function () {
+                    switchTab(this.getAttribute('data-tab'));
+                });
+            }
+
+            // Victoire & Replay
+            document.getElementById('replayVictoryBtn').addEventListener('click', function () {
+                var activeList = getActiveList();
+                if (!activeList) return;
+                var totalChecked = activeList.items.filter(function (i) { return i.checked; }).length;
+                openVictory(totalChecked);
+            });
+            document.getElementById('victoryClearBtn').addEventListener('click', function () {
+                clearCart();
+                closeVictory();
+            });
+            document.getElementById('victoryContinueBtn').addEventListener('click', closeVictory);
+            document.getElementById('victoryOverlay').addEventListener('click', function (e) {
+                if (e.target.id === 'victoryOverlay') closeVictory();
+            });
+
+            render();
+        });
+    </script>
+</body>
+</html>
