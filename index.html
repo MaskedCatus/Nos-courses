@@ -1603,7 +1603,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // Configuration Firebase (aucun commentaire HTML autorisé dans un module JS)
         const USER_FIREBASE_CONFIG = {
@@ -1767,8 +1767,11 @@
                 }
             } catch (e) {
                 const code = e && e.code ? e.code : 'réseau';
-                setBadge('', '● Erreur', 'Rafraîchissement refusé (' + code + ').');
-                setDiag('Erreur getDoc : ' + code);
+                const msg = code === 'unavailable'
+                    ? 'Réseau momentanément indisponible (mode hors-ligne ou Safari en veille). Reconnexion automatique…'
+                    : 'Rafraîchissement refusé (' + code + ').';
+                setBadge('syncing', '● Hors-ligne', msg);
+                setDiag('Erreur getDoc : ' + code + (code === 'unavailable' ? ' — vérifiez la connexion ou fermez/rouvrez l\'app.' : ''));
             }
         }
 
@@ -1789,7 +1792,11 @@
             try {
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
-                db = getFirestore(app);
+                // Long polling forcé pour éviter les blocages WebChannel / erreurs "unavailable" sur iPhone Safari PWA
+                db = initializeFirestore(app, {
+                    experimentalForceLongPolling: true,
+                    ignoreUndefinedProperties: true
+                });
 
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
@@ -1805,6 +1812,18 @@
                 setDiag('Erreur init : ' + code);
             }
         }
+
+        // Relance proprement l'écoute quand l'iPhone sort de veille ou retrouve le réseau
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && currentUser && db) {
+                attachListener();
+            }
+        });
+        window.addEventListener('online', () => {
+            if (currentUser && db) {
+                attachListener();
+            }
+        });
 
         initSync();
     </script>
