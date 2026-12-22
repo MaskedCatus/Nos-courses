@@ -2208,10 +2208,11 @@
             }
 
             /* =========================================================
-               RECONNAISSANCE VOCALE PUSH-TO-TALK (OPTIMISÉE IPHONE / IOS)
+               RECONNAISSANCE VOCALE PUSH-TO-TALK (INSTANCE UNIQUE IOS)
                ========================================================= */
             var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-            var recognition = null;
+            var sharedRecognition = null;
+            var recRunning = false;
             var isListening = false;
             var isPttPressed = false;
             var pttStartTime = 0;
@@ -2221,7 +2222,104 @@
             var voiceGraceTimer = null;
             var voiceEndFallbackTimer = null;
             var voiceMaxTimer = null;
+            var voiceWatchdogTimer = null;
             var lastVoiceEndAt = 0;
+
+            function getSharedRecognition() {
+                if (!SpeechRecognitionCtor) return null;
+                if (sharedRecognition) return sharedRecognition;
+                var rec = new SpeechRecognitionCtor();
+                rec.lang = 'fr-FR';
+                rec.continuous = false;
+                rec.interimResults = true;
+                rec.maxAlternatives = 1;
+
+                rec.onstart = function () {
+                    recRunning = true;
+                    var sessionId = voiceSessionId;
+                    if (voiceWatchdogTimer) { clearTimeout(voiceWatchdogTimer); voiceWatchdogTimer = null; }
+                    if (voiceMaxTimer) clearTimeout(voiceMaxTimer);
+                    voiceMaxTimer = setTimeout(function () {
+                        if (sessionId !== voiceSessionId) return;
+                        commitVoiceAndStop(voiceLastTranscript, sessionId);
+                    }, 15000);
+                };
+
+                rec.onresult = function (event) {
+                    if (voiceFinalHandled) return;
+                    var sessionId = voiceSessionId;
+                    var interim = '';
+                    var builtFinal = '';
+                    for (var i = 0; i < event.results.length; i++) {
+                        var chunk = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) builtFinal += chunk + ' ';
+                        else interim += chunk;
+                    }
+                    var combined = (builtFinal + interim).trim();
+                    if (combined) {
+                        voiceLastTranscript = combined;
+                        var input = document.getElementById('itemInput');
+                        if (input) {
+                            input.value = combined;
+                            updatePreview(combined);
+                        }
+                    }
+
+                    // Si l'utilisateur a déjà relâché et que le résultat final arrive, ajouter immédiatement
+                    if (!isPttPressed && builtFinal.trim()) {
+                        commitVoiceAndStop(builtFinal.trim(), sessionId);
+                    }
+                };
+
+                rec.onerror = function (event) {
+                    var code = event && event.error ? event.error : '';
+                    isPttPressed = false;
+                    clearVoiceTimers();
+                    recRunning = false;
+                    lastVoiceEndAt = Date.now();
+                    setListeningUI(false);
+                    if (code === 'not-allowed' || code === 'service-not-allowed') {
+                        openVoiceFallback('Autorisation micro refusée ou bloquée par un aperçu intégré.');
+                    } else if (code === 'audio-capture') {
+                        openVoiceFallback('Aucun microphone détecté sur cet appareil.');
+                    } else if (code === 'network') {
+                        openVoiceFallback('Erreur réseau : vérifiez votre connexion internet.');
+                    } else if (code === 'no-speech') {
+                        showToast(
+                            'Aucun mot détecté — maintenez un peu plus longtemps',
+                            'Dictée',
+                            function () { openVoiceFallback('Utilisez le micro 🎤 de votre clavier mobile ci-dessous.'); },
+                            4200
+                        );
+                    }
+                };
+
+                rec.onend = function () {
+                    var captured = voiceLastTranscript.trim();
+                    var already = voiceFinalHandled;
+                    var wasTooShort = (Date.now() - pttStartTime) < 350;
+                    isPttPressed = false;
+                    voiceFinalHandled = true;
+                    voiceLastTranscript = '';
+                    clearVoiceTimers();
+                    recRunning = false;
+                    lastVoiceEndAt = Date.now();
+                    setListeningUI(false);
+                    if (captured && !already) {
+                        addSpokenItems(captured);
+                    } else if (!captured && !already && !wasTooShort) {
+                        showToast(
+                            'Micro silencieux sur iPhone ? Essayez la dictée clavier',
+                            'Dictée',
+                            function () { openVoiceFallback('iOS Safari bloque parfois le micro web après la 1re utilisation. Utilisez la touche 🎤 du clavier ci-dessous.'); },
+                            4500
+                        );
+                    }
+                };
+
+                sharedRecognition = rec;
+                return rec;
+            }
 
             function setListeningUI(active) {
                 isListening = active;
@@ -2240,65 +2338,40 @@
                 if (voiceGraceTimer) { clearTimeout(voiceGraceTimer); voiceGraceTimer = null; }
                 if (voiceEndFallbackTimer) { clearTimeout(voiceEndFallbackTimer); voiceEndFallbackTimer = null; }
                 if (voiceMaxTimer) { clearTimeout(voiceMaxTimer); voiceMaxTimer = null; }
-            }
-
-            function nullifyHandlers(rec) {
-                if (!rec) return;
-                try {
-                    rec.onstart = null;
-                    rec.onresult = null;
-                    rec.onerror = null;
-                    rec.onend = null;
-                    rec.onspeechend = null;
-                } catch (err) {
-                    // Ignorer
-                }
+                if (voiceWatchdogTimer) { clearTimeout(voiceWatchdogTimer); voiceWatchdogTimer = null; }
             }
 
             function stopVoiceRecording(options) {
                 var userCancelled = Boolean(options && options.userCancelled);
-                var abort = Boolean(options && options.abort);
                 var hadTranscript = Boolean(voiceLastTranscript && voiceLastTranscript.trim());
                 isPttPressed = false;
                 clearVoiceTimers();
                 setListeningUI(false);
 
-                var rec = recognition;
-                if (!rec) return;
+                var rec = sharedRecognition;
+                if (!rec || !recRunning) return;
 
-                if (abort || (userCancelled && !hadTranscript)) {
-                    voiceSessionId += 1;
-                    recognition = null;
-                    lastVoiceEndAt = Date.now();
-                    nullifyHandlers(rec);
-                    try { rec.abort(); } catch (err) {}
-                    return;
+                if (userCancelled && !hadTranscript) {
+                    voiceFinalHandled = true;
+                    voiceLastTranscript = '';
                 }
 
+                // Ne jamais appeler abort() sur iOS Safari : stop() libère proprement le démon audio
                 var stoppingSession = voiceSessionId;
                 try { rec.stop(); } catch (err) {}
 
-                // Filet de sécurité : si onend ne se déclenche pas sous 1200ms sur iOS WebKit
                 voiceEndFallbackTimer = setTimeout(function () {
                     voiceEndFallbackTimer = null;
-                    if (stoppingSession === voiceSessionId && recognition === rec) {
+                    if (stoppingSession === voiceSessionId && recRunning) {
                         var captured = voiceLastTranscript.trim();
                         var already = voiceFinalHandled;
                         voiceFinalHandled = true;
                         voiceLastTranscript = '';
-                        recognition = null;
+                        recRunning = false;
                         lastVoiceEndAt = Date.now();
-                        nullifyHandlers(rec);
                         setListeningUI(false);
                         if (captured && !already) {
                             addSpokenItems(captured);
-                        } else if (!captured && !already) {
-                            showToast(
-                                'Aucun mot détecté — maintenez un peu plus longtemps',
-                                'Dictée',
-                                function () { openVoiceFallback('Utilisez le micro 🎤 de votre clavier mobile ci-dessous.'); },
-                                4200
-                            );
                         }
                     }
                 }, 1200);
@@ -2327,13 +2400,20 @@
                 if (e && e.cancelable) e.preventDefault();
                 if (isPttPressed) return;
 
-                if (!SpeechRecognitionCtor) {
+                var rec = getSharedRecognition();
+                if (!rec) {
                     openVoiceFallback('Votre navigateur ne prend pas en charge la reconnaissance vocale directe.');
                     return;
                 }
 
+                if (recRunning) {
+                    try { rec.stop(); } catch (err) {}
+                    showToast('Le micro se libère, réessayez dans un instant');
+                    return;
+                }
+
                 var elapsed = Date.now() - lastVoiceEndAt;
-                if (lastVoiceEndAt > 0 && elapsed < 250) {
+                if (lastVoiceEndAt > 0 && elapsed < 300) {
                     showToast('Patientez une fraction de seconde et réessayez');
                     return;
                 }
@@ -2351,105 +2431,25 @@
                 var sessionId = voiceSessionId;
                 setListeningUI(true);
 
+                // Chien de garde : si iOS ne déclenche pas onstart sous 2,2 s, basculer vers la dictée clavier
+                voiceWatchdogTimer = setTimeout(function () {
+                    voiceWatchdogTimer = null;
+                    if (sessionId === voiceSessionId && !recRunning && isPttPressed) {
+                        isPttPressed = false;
+                        setListeningUI(false);
+                        openVoiceFallback('iOS Safari a figé le micro web. Utilisez la touche 🎤 du clavier ci-dessous (elle fonctionne toujours à la suite).');
+                    }
+                }, 2200);
+
                 try {
-                    var rec = new SpeechRecognitionCtor();
-                    recognition = rec;
-                    rec.lang = 'fr-FR';
-                    rec.continuous = false;
-                    rec.interimResults = true;
-                    rec.maxAlternatives = 1;
-
-                    rec.onstart = function () {
-                        if (sessionId !== voiceSessionId) return;
-                        voiceMaxTimer = setTimeout(function () {
-                            if (sessionId !== voiceSessionId) return;
-                            commitVoiceAndStop(voiceLastTranscript, sessionId);
-                        }, 15000);
-                    };
-
-                    rec.onresult = function (event) {
-                        if (sessionId !== voiceSessionId || voiceFinalHandled) return;
-                        var interim = '';
-                        var builtFinal = '';
-                        for (var i = 0; i < event.results.length; i++) {
-                            var chunk = event.results[i][0].transcript;
-                            if (event.results[i].isFinal) builtFinal += chunk + ' ';
-                            else interim += chunk;
-                        }
-                        var combined = (builtFinal + interim).trim();
-                        if (combined) {
-                            voiceLastTranscript = combined;
-                            var input = document.getElementById('itemInput');
-                            if (input) {
-                                input.value = combined;
-                                updatePreview(combined);
-                            }
-                        }
-
-                        // Si l'utilisateur a déjà relâché et que le résultat final arrive, ajouter immédiatement
-                        if (!isPttPressed && builtFinal.trim()) {
-                            commitVoiceAndStop(builtFinal.trim(), sessionId);
-                        }
-                    };
-
-                    rec.onerror = function (event) {
-                        if (sessionId !== voiceSessionId) return;
-                        var code = event && event.error ? event.error : '';
-                        isPttPressed = false;
-                        clearVoiceTimers();
-                        recognition = null;
-                        lastVoiceEndAt = Date.now();
-                        nullifyHandlers(rec);
-                        setListeningUI(false);
-                        if (code === 'not-allowed' || code === 'service-not-allowed') {
-                            openVoiceFallback('Autorisation micro refusée ou bloquée par un aperçu intégré.');
-                        } else if (code === 'audio-capture') {
-                            openVoiceFallback('Aucun microphone détecté sur cet appareil.');
-                        } else if (code === 'network') {
-                            openVoiceFallback('Erreur réseau : vérifiez votre connexion internet.');
-                        } else if (code === 'no-speech') {
-                            showToast(
-                                'Aucun mot détecté — maintenez un peu plus longtemps',
-                                'Dictée',
-                                function () { openVoiceFallback('Utilisez le micro 🎤 de votre clavier mobile ci-dessous.'); },
-                                4200
-                            );
-                        }
-                    };
-
-                    rec.onend = function () {
-                        if (sessionId !== voiceSessionId) return;
-                        var captured = voiceLastTranscript.trim();
-                        var already = voiceFinalHandled;
-                        var wasTooShort = (Date.now() - pttStartTime) < 350;
-                        isPttPressed = false;
-                        voiceFinalHandled = true;
-                        voiceLastTranscript = '';
-                        clearVoiceTimers();
-                        recognition = null;
-                        lastVoiceEndAt = Date.now();
-                        nullifyHandlers(rec);
-                        setListeningUI(false);
-                        if (captured && !already) {
-                            addSpokenItems(captured);
-                        } else if (!captured && !already && !wasTooShort) {
-                            showToast(
-                                'Aucun mot détecté — maintenez un peu plus longtemps',
-                                'Dictée',
-                                function () { openVoiceFallback('Utilisez le micro 🎤 de votre clavier mobile ci-dessous.'); },
-                                4200
-                            );
-                        }
-                    };
-
                     rec.start();
                 } catch (err) {
                     isPttPressed = false;
                     clearVoiceTimers();
-                    recognition = null;
+                    recRunning = false;
                     lastVoiceEndAt = Date.now();
                     setListeningUI(false);
-                    openVoiceFallback('Impossible d’activer le microphone direct dans cet environnement.');
+                    openVoiceFallback('Impossible de relancer le microphone direct. Utilisez le micro 🎤 de votre clavier ci-dessous.');
                 }
             }
 
@@ -2462,14 +2462,13 @@
                 if (heldMs < 350) {
                     voiceFinalHandled = true;
                     voiceLastTranscript = '';
-                    stopVoiceRecording({ userCancelled: true, abort: true });
+                    stopVoiceRecording({ userCancelled: true });
                     showToast('Maintenez le bouton micro appuyé pour parler');
                     return;
                 }
 
-                // Arrêt propre sans abort() : délai de grâce de 450ms pour capter le dernier mot provisoire
-                var rec = recognition;
-                if (rec) {
+                var rec = sharedRecognition;
+                if (rec && recRunning) {
                     try { rec.stop(); } catch (err) {}
                 }
                 setListeningUI(false);
