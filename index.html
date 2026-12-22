@@ -1602,7 +1602,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { initializeFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // Configuration Firebase (aucun commentaire HTML autorisé dans un module JS)
@@ -1615,10 +1615,6 @@
             appId: "1:323700911744:web:400f212ff3c819d2530065",
             measurementId: "G-H0SLB52D7H"
         };
-
-        const firebaseConfig = (typeof __firebase_config !== 'undefined')
-            ? JSON.parse(__firebase_config)
-            : USER_FIREBASE_CONFIG;
 
         const firebaseConfig = USER_FIREBASE_CONFIG;
 
@@ -1736,7 +1732,7 @@
                 const timeoutPromise = new Promise((_, reject) => {
                     timeoutId = setTimeout(() => {
                         reject({ code: 'timeout' });
-                    }, 8000);
+                    }, 15000);
                 });
                 await Promise.race([writePromise, timeoutPromise]);
                 clearTimeout(timeoutId);
@@ -1745,16 +1741,17 @@
                 setDiag('Moi #' + shortId + ' · Envoyé ' + nb + ' art. · ' + formatTime());
             } catch (e) {
                 clearTimeout(timeoutId);
-                console.error('Erreur sauvegarde:', e);
                 const code = e && e.code ? e.code : 'inconnue';
                 if (code === 'timeout') {
+                    console.warn('Sauvegarde Firestore lente (timeout 15s) — nouvelle tentative en arrière-plan.');
                     setBadge('syncing', '● Lent…', 'Le serveur met du temps à répondre. Sauvegardé en local.');
-                    setDiag('Moi #' + shortId + ' · Envoi non confirmé sous 8s (réseau lent, VPN ou Relais privé iCloud ?).');
+                    setDiag('Moi #' + shortId + ' · Envoi non confirmé sous 15s (réseau lent, VPN ou base Firestore inactive ?).');
                     if (window.NosCoursesApp && window.NosCoursesApp.notify) {
                         window.NosCoursesApp.notify('Serveur lent : vérifiez la connexion');
                     }
                     return;
                 }
+                console.error('Erreur sauvegarde:', e);
                 setBadge('', '● Erreur', 'Sauvegarde refusée (' + code + '). Vérifiez les règles Firestore.');
                 setDiag('Erreur écriture : ' + code);
                 if (window.NosCoursesApp && window.NosCoursesApp.notify) {
@@ -1815,11 +1812,7 @@
                     ignoreUndefinedProperties: true
                 });
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
+                await signInAnonymously(auth);
                 currentUser = auth.currentUser;
                 attachListener();
             } catch (e) {
