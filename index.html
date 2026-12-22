@@ -231,6 +231,28 @@
             margin-bottom: 5px;
         }
 
+        .sync-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+        }
+
+        .sync-badge.online {
+            background: rgba(48, 209, 88, 0.16);
+            color: var(--green);
+        }
+
+        .sync-badge.syncing {
+            background: var(--blue-soft);
+            color: var(--blue-light);
+        }
+
         .replay-btn {
             background: var(--blue-soft);
             color: var(--blue-light);
@@ -1227,7 +1249,10 @@
             <div class="progress-wrap">
                 <div class="progress-meta">
                     <span id="progressLabel">0 / 0 article</span>
-                    <button type="button" class="replay-btn" id="replayVictoryBtn" style="display: none;">Replay 🎉</button>
+                    <span style="display:inline-flex; align-items:center; gap:6px;">
+                        <span class="sync-badge" id="syncBadge">● Local</span>
+                        <button type="button" class="replay-btn" id="replayVictoryBtn" style="display: none;">Replay 🎉</button>
+                    </span>
                 </div>
                 <div class="progress-track">
                     <div class="progress-fill" id="progressFill"></div>
@@ -1256,6 +1281,16 @@
 
             <!-- Onglet 3 : Partage & PWA -->
             <section class="view" id="view-share">
+                <div class="card">
+                    <h3>Synchronisation en temps réel</h3>
+                    <p id="syncStatusText">Mode local actif. Une fois configuré, vos listes se mettent à jour instantanément entre vos deux iPhone.</p>
+                    <label class="field-label" for="syncRoomInput">Code foyer partagé (identique sur les 2 iPhone)</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="syncRoomInput" placeholder="Ex : ROMAIN-EMILIE" style="flex:1; padding:10px 12px; text-transform:uppercase;">
+                        <button type="button" class="btn-primary" id="saveSyncRoomBtn" style="width:auto; padding:0 16px;">Rejoindre</button>
+                    </div>
+                </div>
+
                 <div class="card">
                     <h3>Partager « <span id="shareListName">Courses semaine</span> »</h3>
                     <p>Envoyez ce code ou le lien à Romain ou Emilie pour retrouver la liste.</p>
@@ -1509,7 +1544,9 @@
             function saveState() {
                 memoryState = state;
                 try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    if (window.NosCoursesSync && typeof window.NosCoursesSync.push === 'function') {
+                        window.NosCoursesSync.push(state);
+                    }
                 } catch (e) {
                     // Fallback mémoire uniquement
                 }
@@ -1754,10 +1791,9 @@
                 document.getElementById('headerListName').textContent = activeList.name;
                 document.getElementById('shareListName').textContent = activeList.name;
                 document.getElementById('shareCodeBox').textContent = activeList.code || 'COURSE';
-
-                var profileBtns = document.querySelectorAll('.profile-btn');
-                for (var p = 0; p < profileBtns.length; p++) {
-                    profileBtns[p].classList.toggle('active', profileBtns[p].getAttribute('data-author') === state.author);
+                var roomInp = document.getElementById('syncRoomInput');
+                if (roomInp && !roomInp.matches(':focus') && window.NosCoursesSync && window.NosCoursesSync.getRoom) {
+                    roomInp.value = window.NosCoursesSync.getRoom();
                 }
 
                 var tabBtns = document.querySelectorAll('.tab-btn');
@@ -2282,8 +2318,161 @@
                 }
             });
 
+            var saveSyncRoomBtn = document.getElementById('saveSyncRoomBtn');
+            if (saveSyncRoomBtn) {
+                saveSyncRoomBtn.addEventListener('click', function () {
+                    var roomInp = document.getElementById('syncRoomInput');
+                    var code = (roomInp ? roomInp.value : '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+                    if (!code) {
+                        showToast('Entrez un code foyer valide');
+                        return;
+                    }
+                    if (window.NosCoursesSync && typeof window.NosCoursesSync.setRoom === 'function') {
+                        window.NosCoursesSync.setRoom(code);
+                        showToast('Foyer connecté : ' + code);
+                    }
+                });
+            }
+
+            window.NosCoursesApp = {
+                getState: function () { return state; },
+                applyRemoteState: function (remoteState) {
+                    if (!remoteState || !Array.isArray(remoteState.lists) || remoteState.lists.length === 0) return;
+                    var myAuthor = state.author;
+                    var myTab = state.tab;
+                    state = remoteState;
+                    state.author = myAuthor;
+                    state.tab = myTab;
+                    if (!state.customCategories) state.customCategories = {};
+                    memoryState = state;
+                    render();
+                },
+                notify: showToast
+            };
+
             render();
         });
+        // Configuration Firebase pour la synchronisation en temps réel (GitHub Pages)
+        const USER_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCpZUFXwS5i2-ntHiKJ8q4_HU69LDzk9Eg",
+            authDomain: "nos-courses-57b68.firebaseapp.com",
+            projectId: "nos-courses-57b68",
+            storageBucket: "nos-courses-57b68.firebasestorage.app",
+            messagingSenderId: "323700911744",
+            appId: "1:323700911744:web:400f212ff3c819d2530065",
+            measurementId: "G-H0SLB52D7H"
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'nos-courses';
+        const envConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const firebaseConfig = envConfig || USER_FIREBASE_CONFIG;
+
+        const badge = document.getElementById('syncBadge');
+        const statusText = document.getElementById('syncStatusText');
+
+        function setBadge(mode, label, detail) {
+            if (badge) {
+                badge.className = 'sync-badge' + (mode ? ' ' + mode : '');
+                badge.textContent = label;
+            }
+            if (statusText && detail) {
+                statusText.textContent = detail;
+            }
+        }
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let currentRoom = 'ROMAIN-EMILIE';
+        let unsubscribe = null;
+        let suppressPush = false;
+        let pushTimer = null;
+
+        function attachListener() {
+            if (!db || !currentUser) return;
+            if (unsubscribe) {
+                unsubscribe();
+                unsubscribe = null;
+            }
+            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'households', currentRoom);
+            setBadge('syncing', '● Sync…', 'Connexion au foyer ' + currentRoom + '…');
+            unsubscribe = onSnapshot(
+                ref,
+                (snap) => {
+                    setBadge('online', '● En ligne', 'Synchronisé en temps réel sur le foyer « ' + currentRoom + ' ».');
+                    if (snap.exists() && window.NosCoursesApp) {
+                        const data = snap.data();
+                        if (data && data.payload) {
+                            try {
+                                const parsed = JSON.parse(data.payload);
+                                suppressPush = true;
+                                window.NosCoursesApp.applyRemoteState(parsed);
+                                suppressPush = false;
+                            } catch (e) {
+                                suppressPush = false;
+                            }
+                        }
+                    }
+                },
+                (err) => {
+                    console.error('Erreur Firestore:', err);
+                    setBadge('', '● Hors ligne', 'Impossible de joindre le cloud pour le moment.');
+                }
+            );
+        }
+
+        function pushState(nextState) {
+            if (!db || !currentUser || suppressPush) return;
+            clearTimeout(pushTimer);
+            pushTimer = setTimeout(async () => {
+                if (!currentUser) return;
+                try {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'households', currentRoom);
+                    await setDoc(ref, {
+                        payload: JSON.stringify(nextState),
+                        updatedAt: Date.now()
+                    });
+                } catch (e) {
+                    console.error('Erreur sauvegarde:', e);
+                }
+            }, 180);
+        }
+
+        window.NosCoursesSync = {
+            push: pushState,
+            getRoom: () => currentRoom,
+            setRoom: (code) => {
+                if (!code) return;
+                currentRoom = code;
+                attachListener();
+            }
+        };
+
+        async function initSync() {
+            if (!firebaseConfig) {
+                setBadge('', '● Local', 'Pour activer le temps réel sur GitHub Pages, collez votre configuration dans USER_FIREBASE_CONFIG.');
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+                attachListener();
+            } catch (e) {
+                console.error('Erreur init sync:', e);
+                setBadge('', '● Local', 'Connexion cloud indisponible.');
+            }
+        }
+
+        initSync();
     </script>
 </body>
 </html>
