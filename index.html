@@ -1,11 +1,2175 @@
-<!-- ... existing code ... -->
-            // Reconnaissance vocale Web Speech API (optimisée iPhone / iOS Safari)
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Nos Courses</title>
+
+    <!-- Configuration PWA plein écran (iOS & Android) -->
+    <meta name="theme-color" content="#059669">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Nos Courses">
+    <meta name="description" content="Liste de courses partagée entre Romain et Emilie">
+
+    <!-- Icône SVG inline (data-URI) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23059669'/%3E%3Cpath d='M48 64h14l12 58a10 10 0 0 0 10 8h52a10 10 0 0 0 9.6-7.2L156 80H72' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='88' cy='148' r='10' fill='%23ffffff'/%3E%3Ccircle cx='134' cy='148' r='10' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23059669'/%3E%3Cpath d='M48 64h14l12 58a10 10 0 0 0 10 8h52a10 10 0 0 0 9.6-7.2L156 80H72' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='88' cy='148' r='10' fill='%23ffffff'/%3E%3Ccircle cx='134' cy='148' r='10' fill='%23ffffff'/%3E%3C/svg%3E">
+
+    <!-- Manifest PWA inline (standalone) -->
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Nos%20Courses%22%2C%22short_name%22%3A%22Nos%20Courses%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F4F7F5%22%2C%22theme_color%22%3A%22%23059669%22%2C%22orientation%22%3A%22portrait%22%2C%22lang%22%3A%22fr%22%7D">
+
+    <style>
+        /* =========================================================
+           VARIABLES & RESET THÈME CLAIR
+           ========================================================= */
+        :root {
+            color-scheme: light;
+            --bg: #F4F7F5;
+            --surface: #FFFFFF;
+            --surface-soft: #F8FAFC;
+            --border: #E2E8F0;
+            --text: #0F172A;
+            --text-muted: #64748B;
+            --emerald: #059669;
+            --emerald-dark: #047857;
+            --emerald-soft: #ECFDF5;
+            --emerald-border: #A7F3D0;
+            --danger: #DC2626;
+            --danger-soft: #FEF2F2;
+            --romain-bg: #E0F2FE;
+            --romain-text: #0369A1;
+            --emilie-bg: #FCE7F3;
+            --emilie-text: #BE185D;
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.16);
+            --tab-height: 62px;
+            --addbar-height: 66px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #E2E8E5;
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.4;
+            min-height: 100dvh;
+            overscroll-behavior-y: none;
+        }
+
+        /* Forcer le thème clair et la haute lisibilité sur tous les champs */
+        input, textarea, select, button {
+            color-scheme: light;
+            font-family: inherit;
+        }
+
+        input[type="text"],
+        input[type="search"],
+        textarea,
+        select {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            caret-color: #059669 !important;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #64748B !important;
+            opacity: 1 !important;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--emerald);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        /* =========================================================
+           CADRE MOBILE-FIRST
+           ========================================================= */
+        .app-shell {
+            width: 100%;
+            max-width: 448px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            background: var(--bg);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+        }
+
+        /* =========================================================
+           EN-TÊTE FIXE
+           ========================================================= */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .list-selector-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 62%;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: var(--emerald-soft);
+            border: 1px solid var(--emerald-border);
+            color: var(--text);
+            font-weight: 700;
+            font-size: 15px;
+            min-height: 42px;
+        }
+
+        .list-selector-emoji {
+            font-size: 18px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .list-selector-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .list-selector-caret {
+            font-size: 12px;
+            color: var(--emerald-dark);
+            flex-shrink: 0;
+        }
+
+        .profile-toggle {
+            display: inline-flex;
+            background: #F1F5F9;
+            padding: 3px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .profile-btn {
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            min-height: 32px;
+            transition: all 0.18s ease;
+        }
+
+        .profile-btn.active[data-author="Romain"] {
+            background: var(--romain-bg);
+            color: var(--romain-text);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .profile-btn.active[data-author="Emilie"] {
+            background: var(--emilie-bg);
+            color: var(--emilie-text);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Barre de progression */
+        .progress-wrap {
+            margin-top: 10px;
+        }
+
+        .progress-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .replay-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--emerald);
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            background: #E2E8F0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #10B981, #059669);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        .progress-fill.complete {
+            background: linear-gradient(90deg, #10B981, #059669, #34D399);
+            background-size: 200% 100%;
+            animation: shimmer 1.8s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* =========================================================
+           CONTENU PRINCIPAL & ONGLETS
+           ========================================================= */
+        .app-main {
+            flex: 1;
+            padding: 12px 14px calc(var(--tab-height) + var(--addbar-height) + 46px + env(safe-area-inset-bottom));
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Filtres par rayon */
+        .chips-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 2px 2px 10px;
+            scrollbar-width: none;
+        }
+
+        .chips-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-chip {
+            white-space: nowrap;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            min-height: 36px;
+            flex-shrink: 0;
+        }
+
+        .filter-chip.active {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            color: #FFFFFF;
+        }
+
+        /* Groupes de rayons & cartes d'articles */
+        .aisle-section {
+            margin-bottom: 14px;
+        }
+
+        .aisle-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            padding: 4px 4px 6px;
+        }
+
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .item-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px 10px 10px 12px;
+            box-shadow: var(--shadow-sm);
+            transition: opacity 0.2s ease, transform 0.15s ease;
+        }
+
+        .item-card.checked {
+            opacity: 0.65;
+            background: #F8FAFC;
+        }
+
+        .check-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            border: 2px solid #CBD5E1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: #FFFFFF;
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 900;
+            transition: all 0.15s ease;
+        }
+
+        .item-card.checked .check-btn {
+            background: var(--emerald);
+            border-color: var(--emerald);
+        }
+
+        .item-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            word-break: break-word;
+        }
+
+        .item-card.checked .item-name {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .item-badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            margin-top: 4px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .badge-aisle {
+            background: #F1F5F9;
+            color: #334155;
+            border: 1px solid #E2E8F0;
+        }
+
+        .badge-aisle-btn {
+            background: #F1F5F9;
+            color: #334155;
+            border: 1px solid #E2E8F0;
+            cursor: pointer;
+        }
+
+        .badge-romain {
+            background: var(--romain-bg);
+            color: var(--romain-text);
+        }
+
+        .badge-emilie {
+            background: var(--emilie-bg);
+            color: var(--emilie-text);
+        }
+
+        .badge-list {
+            background: var(--emerald-soft);
+            color: var(--emerald-dark);
+            border: 1px solid var(--emerald-border);
+        }
+
+        .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .qty-control {
+            display: inline-flex;
+            align-items: center;
+            background: #F1F5F9;
+            border-radius: 999px;
+            padding: 2px;
+            border: 1px solid var(--border);
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            background: #FFFFFF;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .qty-val {
+            min-width: 22px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .del-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #94A3B8;
+            font-size: 16px;
+        }
+
+        .del-btn:hover {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        /* Section "Dans le panier" repliable */
+        .cart-section {
+            margin-top: 18px;
+            border-top: 1px dashed #CBD5E1;
+            padding-top: 12px;
+        }
+
+        .cart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .cart-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-muted);
+            padding: 6px 8px;
+            border-radius: 8px;
+        }
+
+        .clear-cart-btn {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--danger);
+            background: var(--danger-soft);
+            padding: 6px 10px;
+            border-radius: 999px;
+        }
+
+        /* État vide & suggestions rapides */
+        .empty-state {
+            background: var(--surface);
+            border: 1.5px dashed #CBD5E1;
+            border-radius: var(--radius-lg);
+            padding: 24px 16px;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .empty-emoji {
+            font-size: 38px;
+            margin-bottom: 8px;
+        }
+
+        .empty-title {
+            font-size: 16px;
+            font-weight: 800;
+            margin: 0 0 4px;
+        }
+
+        .empty-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 0 0 14px;
+        }
+
+        .suggestions-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .suggestion-chip {
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: var(--emerald-soft);
+            border: 1px solid var(--emerald-border);
+            color: var(--emerald-dark);
+            font-size: 13px;
+            font-weight: 700;
+            min-height: 36px;
+        }
+
+        /* =========================================================
+           VUE RECHERCHE
+           ========================================================= */
+        .search-box {
+            width: 100%;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+
+        .scope-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #E2E8F0;
+            padding: 3px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .scope-btn {
+            padding: 8px 10px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .scope-btn.active {
+            background: #FFFFFF;
+            color: var(--text);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* =========================================================
+           VUE PARTAGE & PWA
+           ========================================================= */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 12px;
+        }
+
+        .card h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .card p {
+            margin: 0 0 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .share-code-box {
+            background: var(--emerald-soft);
+            border: 1.5px dashed var(--emerald);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 0.12em;
+            color: var(--emerald-dark);
+            margin-bottom: 12px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 46px;
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            background: var(--emerald);
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            background: #F1F5F9;
+            color: var(--text);
+            border: 1px solid var(--border);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .pwa-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px;
+            border-radius: var(--radius-md);
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .pwa-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .pwa-step-icon {
+            font-size: 18px;
+            line-height: 1.2;
+            flex-shrink: 0;
+        }
+
+        /* =========================================================
+           BARRE D'AJOUT RAPIDE FIXE EN BAS
+           ========================================================= */
+        .quick-add-wrapper {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: calc(var(--tab-height) + env(safe-area-inset-bottom));
+            width: 100%;
+            max-width: 448px;
+            z-index: 30;
+            padding: 6px 12px 8px;
+            background: linear-gradient(to top, rgba(244, 247, 245, 0.98) 78%, rgba(244, 247, 245, 0));
+        }
+
+        .preview-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 24px;
+            margin-bottom: 5px;
+            padding: 0 2px;
+        }
+
+        .preview-pill {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            background: #FFFFFF;
+            border: 1px solid var(--emerald-border);
+            color: var(--emerald-dark);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .preview-pill.visible {
+            display: inline-flex;
+        }
+
+        .voice-status-pill {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #B91C1C;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: auto;
+        }
+
+        .voice-status-pill.visible {
+            display: inline-flex;
+        }
+
+        .voice-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #DC2626;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+
+        .add-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #FFFFFF;
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 6px 6px 6px 10px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .add-input {
+            flex: 1;
+            min-width: 0;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 8px 4px;
+            font-size: 16px;
+            background: transparent !important;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #F1F5F9;
+            color: #334155;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .mic-btn {
+            position: relative;
+        }
+
+        .mic-btn.listening {
+            background: #DC2626;
+            color: #FFFFFF;
+            animation: micPulse 1.3s ease-out infinite;
+        }
+
+        @keyframes micPulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+            70% { box-shadow: 0 0 0 11px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        .submit-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--emerald);
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);
+        }
+
+        /* =========================================================
+           BARRE D'ONGLETS INFÉRIEURE
+           ========================================================= */
+        .tab-bar {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 0;
+            width: 100%;
+            max-width: 448px;
+            height: calc(var(--tab-height) + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
+            background: #FFFFFF;
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            z-index: 35;
+        }
+
+        .tab-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .tab-btn.active {
+            color: var(--emerald);
+        }
+
+        .tab-icon {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        /* =========================================================
+           BOTTOM SHEETS (TIROIRS COULISSANTS)
+           ========================================================= */
+        .sheet-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 50;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .sheet-overlay.open {
+            display: flex;
+        }
+
+        .sheet {
+            width: 100%;
+            max-width: 448px;
+            max-height: 85dvh;
+            overflow-y: auto;
+            background: #FFFFFF;
+            border-radius: 22px 22px 0 0;
+            padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
+            box-shadow: var(--shadow-lg);
+            animation: sheetUp 0.22s ease-out;
+        }
+
+        @keyframes sheetUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .sheet-handle {
+            width: 40px;
+            height: 4px;
+            border-radius: 999px;
+            background: #CBD5E1;
+            margin: 0 auto 12px;
+        }
+
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .sheet-title {
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .sheet-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            background: #F1F5F9;
+            color: var(--text);
+            font-size: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin: 12px 0 6px;
+        }
+
+        /* Liste des listes dans le tiroir "Mes listes" */
+        .lists-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .list-row {
+            background: var(--surface-soft);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+        }
+
+        .list-row.active {
+            background: var(--emerald-soft);
+            border-color: var(--emerald);
+        }
+
+        .list-row-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .list-row-main {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .list-row-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .list-row-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .mini-progress {
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background: #E2E8F0;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .mini-progress-fill {
+            height: 100%;
+            background: var(--emerald);
+            border-radius: 999px;
+        }
+
+        .list-row-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .small-icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .confirm-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #CBD5E1;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--danger);
+        }
+
+        .confirm-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .confirm-yes {
+            background: var(--danger);
+            color: #FFFFFF;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .confirm-no {
+            background: #E2E8F0;
+            color: var(--text);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .emoji-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .emoji-opt {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #F1F5F9;
+            border: 1.5px solid transparent;
+            font-size: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emoji-opt.active {
+            background: var(--emerald-soft);
+            border-color: var(--emerald);
+        }
+
+        .template-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .template-btn {
+            padding: 7px 11px;
+            border-radius: 999px;
+            background: #F1F5F9;
+            border: 1px solid var(--border);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .category-opt {
+            padding: 11px 10px;
+            border-radius: var(--radius-md);
+            background: var(--surface-soft);
+            border: 1.5px solid var(--border);
+            font-size: 13px;
+            font-weight: 700;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .category-opt.active {
+            background: var(--emerald-soft);
+            border-color: var(--emerald);
+            color: var(--emerald-dark);
+        }
+
+        .voice-reason-box {
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            color: #92400E;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .voice-textarea {
+            width: 100%;
+            min-height: 92px;
+            padding: 12px;
+            resize: vertical;
+        }
+
+        /* =========================================================
+           CONFETTIS PUR CSS & MODALE DE VICTOIRE
+           ========================================================= */
+        .confetti-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 90;
+            overflow: hidden;
+            display: none;
+        }
+
+        .confetti-layer.active {
+            display: block;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: -16px;
+            width: 10px;
+            height: 16px;
+            border-radius: 3px;
+            opacity: 0.95;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(108vh) rotate(720deg);
+                opacity: 0.15;
+            }
+        }
+
+        .victory-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            z-index: 95;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .victory-overlay.open {
+            display: flex;
+        }
+
+        .victory-card {
+            width: 100%;
+            max-width: 360px;
+            background: #FFFFFF;
+            border-radius: 24px;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            animation: popIn 0.25s ease-out;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.88); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .victory-emoji {
+            font-size: 52px;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .victory-title {
+            font-size: 22px;
+            font-weight: 900;
+            margin: 0 0 6px;
+            color: var(--text);
+        }
+
+        .victory-sub {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin: 0 0 18px;
+        }
+
+        /* =========================================================
+           TOAST NOTIFICATION
+           ========================================================= */
+        .toast {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            bottom: calc(var(--tab-height) + var(--addbar-height) + 28px + env(safe-area-inset-bottom));
+            background: #0F172A;
+            color: #FFFFFF;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- En-tête fixe -->
+        <header class="app-header">
+            <div class="header-top">
+                <button type="button" class="list-selector-btn" id="openListsBtn" aria-label="Changer de liste">
+                    <span class="list-selector-emoji" id="headerListEmoji">🛒</span>
+                    <span class="list-selector-name" id="headerListName">Courses semaine</span>
+                    <span class="list-selector-caret">▾</span>
+                </button>
+
+                <div class="profile-toggle" role="group" aria-label="Profil actif">
+                    <button type="button" class="profile-btn active" data-author="Romain">Romain</button>
+                    <button type="button" class="profile-btn" data-author="Emilie">Emilie</button>
+                </div>
+            </div>
+
+            <div class="progress-wrap">
+                <div class="progress-meta">
+                    <span id="progressLabel">0 / 0 article</span>
+                    <button type="button" class="replay-btn" id="replayVictoryBtn" style="display: none;">Replay 🎉</button>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenu principal -->
+        <main class="app-main">
+            <!-- Onglet 1 : Liste -->
+            <section class="view active" id="view-list">
+                <div class="chips-row" id="categoryFilters"></div>
+                <div id="activeItemsContainer"></div>
+                <div id="cartItemsContainer"></div>
+            </section>
+
+            <!-- Onglet 2 : Recherche -->
+            <section class="view" id="view-search">
+                <input type="search" id="searchInput" class="search-box" placeholder="Rechercher un produit (ex : lait, pommes...)" autocomplete="off">
+                <div class="scope-toggle">
+                    <button type="button" class="scope-btn active" data-scope="active">Liste active</button>
+                    <button type="button" class="scope-btn" data-scope="all">Toutes les listes</button>
+                </div>
+                <div id="searchResults"></div>
+            </section>
+
+            <!-- Onglet 3 : Partage & PWA -->
+            <section class="view" id="view-share">
+                <div class="card">
+                    <h3>Partager « <span id="shareListName">Courses semaine</span> »</h3>
+                    <p>Envoyez ce code ou le lien à Romain ou Emilie pour retrouver la liste.</p>
+                    <div class="share-code-box" id="shareCodeBox">COURSE</div>
+                    <div class="btn-row">
+                        <button type="button" class="btn-primary" id="shareNativeBtn">Partager la liste 📤</button>
+                        <button type="button" class="btn-secondary" id="copyCodeBtn">Copier le code</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Installer en plein écran (PWA)</h3>
+                    <p>Ajoutez <strong>Nos Courses</strong> sur l'écran d'accueil pour l'ouvrir sans barre de navigateur.</p>
+                    <div class="pwa-step">
+                        <span class="pwa-step-icon">🍎</span>
+                        <div><strong>iPhone (Safari) :</strong> touchez <em>Partager</em> puis <strong>« Sur l'écran d'accueil »</strong>.</div>
+                    </div>
+                    <div class="pwa-step">
+                        <span class="pwa-step-icon">🤖</span>
+                        <div><strong>Android (Chrome) :</strong> touchez <em>⋮</em> puis <strong>« Installer l'application »</strong>.</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Barre d'ajout rapide fixe en bas -->
+        <div class="quick-add-wrapper" id="quickAddWrapper">
+            <div class="preview-row">
+                <span class="preview-pill" id="previewPill"></span>
+                <span class="voice-status-pill" id="voiceStatusPill"><span class="voice-dot"></span>Écoute en cours…</span>
+            </div>
+            <form class="add-bar" id="addForm">
+                <input type="text" id="itemInput" class="add-input" placeholder="Ajouter un produit..." autocomplete="off">
+                <button type="button" class="icon-btn" id="optionsBtn" aria-label="Options d'ajout" title="Options">⚙️</button>
+                <button type="button" class="icon-btn mic-btn" id="micBtn" aria-label="Ajout vocal" aria-pressed="false" title="Dictée vocale">🎤</button>
+                <button type="submit" class="submit-btn" aria-label="Ajouter">+</button>
+            </form>
+        </div>
+
+        <!-- Barre d'onglets inférieure -->
+        <nav class="tab-bar" aria-label="Navigation principale">
+            <button type="button" class="tab-btn active" data-tab="list">
+                <span class="tab-icon">📝</span>
+                <span>Liste</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="search">
+                <span class="tab-icon">🔍</span>
+                <span>Recherche</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="share">
+                <span class="tab-icon">🤝</span>
+                <span>Partage</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Tiroir : Mes listes -->
+    <div class="sheet-overlay" id="listsSheet">
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="Mes listes">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+                <h2 class="sheet-title">Mes listes</h2>
+                <button type="button" class="sheet-close" data-close="listsSheet">✕</button>
+            </div>
+            <div class="lists-container" id="listsContainer"></div>
+
+            <label class="field-label" for="newListNameInput">Nouvelle liste</label>
+            <div class="emoji-picker" id="newListEmojiPicker"></div>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="newListNameInput" placeholder="Ex : Barbecue samedi..." style="flex: 1; padding: 10px 12px;">
+                <button type="button" id="createListBtn" class="btn-primary" style="width: auto; padding: 0 16px;">Créer</button>
+            </div>
+
+            <div class="field-label">Modèles rapides</div>
+            <div class="template-row">
+                <button type="button" class="template-btn" data-template="apero">🥂 Apéro</button>
+                <button type="button" class="template-btn" data-template="pharmacie">💊 Pharmacie</button>
+                <button type="button" class="template-btn" data-template="weekend">🏕️ Weekend</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tiroir : Options d'ajout -->
+    <div class="sheet-overlay" id="optionsSheet">
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="Options d'ajout">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+                <h2 class="sheet-title">Options d'ajout</h2>
+                <button type="button" class="sheet-close" data-close="optionsSheet">✕</button>
+            </div>
+            <div class="field-label">Quantité</div>
+            <div class="qty-control" style="padding: 4px;">
+                <button type="button" class="qty-btn" id="optQtyMinus">−</button>
+                <span class="qty-val" id="optQtyVal" style="min-width: 34px;">1</span>
+                <button type="button" class="qty-btn" id="optQtyPlus">+</button>
+            </div>
+
+            <div class="field-label">Rayon (détection auto par défaut)</div>
+            <div class="category-grid" id="optCategoryGrid"></div>
+        </div>
+    </div>
+
+    <!-- Tiroir : Changer le rayon d'un article -->
+    <div class="sheet-overlay" id="categorySheet">
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="Changer le rayon">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+                <h2 class="sheet-title" id="categorySheetTitle">Choisir le rayon</h2>
+                <button type="button" class="sheet-close" data-close="categorySheet">✕</button>
+            </div>
+            <div class="category-grid" id="categorySheetGrid"></div>
+        </div>
+    </div>
+
+    <!-- Tiroir : Dictée vocale (repli intelligent) -->
+    <div class="sheet-overlay" id="voiceFallbackSheet">
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="Dictée vocale">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+                <h2 class="sheet-title">🎤 Dictée vocale</h2>
+                <button type="button" class="sheet-close" data-close="voiceFallbackSheet">✕</button>
+            </div>
+            <div class="voice-reason-box" id="voiceFallbackReason"></div>
+            <label class="field-label" for="voiceFallbackInput">Utilisez le micro 🎤 de votre clavier mobile puis validez :</label>
+            <textarea id="voiceFallbackInput" class="voice-textarea" placeholder="Ex : deux tomates, du lait et du pain"></textarea>
+            <div class="template-row" style="margin-bottom: 12px;">
+                <button type="button" class="template-btn voice-example" data-text="deux tomates, du lait et du pain">Ex: tomates, lait, pain</button>
+                <button type="button" class="template-btn voice-example" data-text="trois bananes; beurre; jus d'orange">Ex: bananes, beurre, jus</button>
+            </div>
+            <div class="btn-row">
+                <button type="button" class="btn-primary" id="voiceParseAddBtn">Analyser et ajouter</button>
+                <button type="button" class="btn-secondary" id="voiceRetryBtn">Réessayer le micro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Couche confettis pur CSS (non-bloquante) -->
+    <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+    <!-- Modale de victoire -->
+    <div class="victory-overlay" id="victoryOverlay" role="dialog" aria-modal="true" aria-label="Courses terminées">
+        <div class="victory-card">
+            <div class="victory-emoji">🎉</div>
+            <h2 class="victory-title">Bravo, tout est coché !</h2>
+            <p class="victory-sub" id="victorySub">Romain & Emilie ont terminé la liste.</p>
+            <div class="btn-row">
+                <button type="button" class="btn-primary" id="victoryClearBtn">Vider le panier</button>
+                <button type="button" class="btn-secondary" id="victoryCloseBtn">Continuer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            'use strict';
+
+            var STORAGE_KEY = 'nos_courses_pwa_v2';
+            var CATEGORIES = [
+                { id: 'fruits', label: 'Fruits & Légumes', emoji: '🥦' },
+                { id: 'frais', label: 'Frais', emoji: '🧀' },
+                { id: 'epicerie', label: 'Épicerie', emoji: '🍝' },
+                { id: 'boissons', label: 'Boissons', emoji: '🧃' },
+                { id: 'hygiene', label: 'Hygiène & Entretien', emoji: '🧼' },
+                { id: 'autre', label: 'Autre', emoji: '📦' }
+            ];
+            var LIST_EMOJIS = ['🛒', '🥐', '🥂', '💊', '🏕️', '🥦', '🏠', '🎉'];
+            var QUICK_SUGGESTIONS = ['Lait', 'Pain', 'Œufs', 'Pommes', 'Pâtes'];
+            var TEMPLATES = {
+                apero: {
+                    name: 'Apéro',
+                    emoji: '🥂',
+                    items: ['Chips', 'Olives', 'Saucisson', 'Jus d’orange', 'Bières', 'Houmous']
+                },
+                pharmacie: {
+                    name: 'Pharmacie',
+                    emoji: '💊',
+                    items: ['Paracétamol', 'Pansements', 'Sérum physiologique', 'Vitamine D']
+                },
+                weekend: {
+                    name: 'Weekend',
+                    emoji: '🏕️',
+                    items: ['Eau plate', 'Café', 'Pâtes', 'Sauce tomate', 'Pommes', 'Gel douche']
+                }
+            };
+
+            var KEYWORDS = {
+                fruits: ['pomme', 'banane', 'orange', 'tomate', 'carotte', 'salade', 'courgette', 'oignon', 'ail', 'pomme de terre', 'patate', 'poivron', 'concombre', 'fraise', 'citron', 'avocat', 'brocoli', 'champignon', 'raisin', 'poire', 'peche', 'melon', 'pasteque', 'persil', 'basilic', 'herbe', 'fruit', 'legume', 'epinard'],
+                frais: ['lait', 'beurre', 'oeuf', 'fromage', 'yaourt', 'creme', 'jambon', 'poulet', 'steak', 'viande', 'poisson', 'saumon', 'thon', 'lardons', 'saucisse', 'saucisson', 'charcuterie', 'margarine', 'emmental', 'comte', 'mozzarella', 'parmesan', 'gruyere', 'houmous'],
+                epicerie: ['pate', 'riz', 'farine', 'sucre', 'sel', 'poivre', 'huile', 'vinaigre', 'sauce', 'pain', 'baguette', 'brioche', 'cereale', 'biscuit', 'chocolat', 'confiture', 'miel', 'cafe', 'the', 'conserve', 'chips', 'olive', 'biscotte', 'croissant', 'epice', 'moutarde', 'mayonnaise', 'ketchup', 'gateau'],
+                boissons: ['eau', 'jus', 'soda', 'coca', 'biere', 'vin', 'cidre', 'sirop', 'limonade', 'the glace', 'kombucha', 'champagne', 'perrier', 'badoit'],
+                hygiene: ['savon', 'shampoing', 'gel douche', 'dentifrice', 'brosse a dent', 'papier toilette', 'sopalin', 'essuie tout', 'lessive', 'liquide vaisselle', 'eponge', 'javel', 'nettoyant', 'mouchoir', 'deodorant', 'coton', 'rasoir', 'sac poubelle', 'paracetamol', 'pansement', 'serum', 'vitamine', 'medicament']
+            };
+
+            var NUMBER_WORDS = {
+                'un': 1, 'une': 1, 'deux': 2, 'trois': 3, 'quatre': 4, 'cinq': 5,
+                'six': 6, 'sept': 7, 'huit': 8, 'neuf': 9, 'dix': 10, 'onze': 11, 'douze': 12
+            };
+
+            var memoryStorage = null;
+            var toastTimer = null;
+            var editingCategoryItemId = null;
+            var renamingListId = null;
+            var deletingListId = null;
+            var newListEmoji = '🛒';
+            var optionQty = 1;
+            var optionCategory = 'auto';
+            var lastVictoryKey = '';
+
+            // Stockage sécurisé avec repli mémoire
+            function loadState() {
+                try {
+                    var raw = window.localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        if (parsed && Array.isArray(parsed.lists) && parsed.lists.length > 0) {
+                            return parsed;
+                        }
+                    }
+                } catch (err) {
+                    if (memoryStorage) return memoryStorage;
+                }
+                return {
+                    author: 'Romain',
+                    tab: 'list',
+                    activeListId: 'list_semaine',
+                    filterCategory: 'all',
+                    searchScope: 'active',
+                    cartExpanded: true,
+                    customCategories: {},
+                    lists: [
+                        {
+                            id: 'list_semaine',
+                            name: 'Courses semaine',
+                            emoji: '🛒',
+                            code: 'SEMAIN',
+                            items: [
+                                { id: uid(), name: 'Tomates', qty: 4, category: 'fruits', author: 'Romain', checked: false },
+                                { id: uid(), name: 'Lait', qty: 2, category: 'frais', author: 'Emilie', checked: false },
+                                { id: uid(), name: 'Pâtes', qty: 1, category: 'epicerie', author: 'Romain', checked: false }
+                            ]
+                        },
+                        {
+                            id: 'list_petitdej',
+                            name: 'Petit-déjeuner',
+                            emoji: '🥐',
+                            code: 'MATIN1',
+                            items: [
+                                { id: uid(), name: 'Croissants', qty: 4, category: 'epicerie', author: 'Emilie', checked: false },
+                                { id: uid(), name: 'Jus d’orange', qty: 1, category: 'boissons', author: 'Romain', checked: false }
+                            ]
+                        }
+                    ]
+                };
+            }
+
+            var state = loadState();
+
+            function saveState() {
+                memoryStorage = state;
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (err) {
+                    // Repli mémoire déjà appliqué
+                }
+            }
+
+            function uid() {
+                return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+            }
+
+            function generateCode() {
+                var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                var out = '';
+                for (var i = 0; i < 6; i++) {
+                    out += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return out;
+            }
+
+            function normalizeText(str) {
+                var s = String(str || '').toLowerCase().trim();
+                try {
+                    s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                } catch (err) {
+                    // Navigateurs anciens
+                }
+                s = s.replace(/[’']/g, ' ').replace(/\s+/g, ' ');
+                return s;
+            }
+
+            function singularize(word) {
+                if (word.length > 3 && (word.endsWith('s') || word.endsWith('x'))) {
+                    return word.slice(0, -1);
+                }
+                return word;
+            }
+
+            function detectCategory(name) {
+                var norm = normalizeText(name);
+                if (!norm) return 'autre';
+                if (state.customCategories && state.customCategories[norm]) {
+                    return state.customCategories[norm];
+                }
+                var words = norm.split(' ').map(singularize).join(' ');
+                var keys = Object.keys(KEYWORDS);
+                for (var i = 0; i < keys.length; i++) {
+                    var cat = keys[i];
+                    var list = KEYWORDS[cat];
+                    for (var j = 0; j < list.length; j++) {
+                        var kw = list[j];
+                        if (norm.indexOf(kw) !== -1 || words.indexOf(kw) !== -1) {
+                            return cat;
+                        }
+                    }
+                }
+                return 'autre';
+            }
+
+            function getCategoryObj(catId) {
+                for (var i = 0; i < CATEGORIES.length; i++) {
+                    if (CATEGORIES[i].id === catId) return CATEGORIES[i];
+                }
+                return CATEGORIES[CATEGORIES.length - 1];
+            }
+
+            function getActiveList() {
+                for (var i = 0; i < state.lists.length; i++) {
+                    if (state.lists[i].id === state.activeListId) return state.lists[i];
+                }
+                state.activeListId = state.lists[0].id;
+                return state.lists[0];
+            }
+
+            function findItemAndList(itemId, listId) {
+                for (var i = 0; i < state.lists.length; i++) {
+                    var l = state.lists[i];
+                    if (listId && l.id !== listId) continue;
+                    for (var j = 0; j < l.items.length; j++) {
+                        if (l.items[j].id === itemId) {
+                            return { list: l, item: l.items[j], index: j };
+                        }
+                    }
+                }
+                return null;
+            }
+
+            function escapeHtml(text) {
+                return String(text || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function showToast(msg) {
+                var el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add('show');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    el.classList.remove('show');
+                }, 2300);
+            }
+
+            /* =========================================================
+               RENDU DE L'INTERFACE
+               ========================================================= */
+            function render() {
+                var activeList = getActiveList();
+
+                // En-tête
+                document.getElementById('headerListEmoji').textContent = activeList.emoji || '🛒';
+                document.getElementById('headerListName').textContent = activeList.name;
+
+                // Profils Romain / Emilie
+                var profileBtns = document.querySelectorAll('.profile-btn');
+                for (var p = 0; p < profileBtns.length; p++) {
+                    profileBtns[p].classList.toggle('active', profileBtns[p].getAttribute('data-author') === state.author);
+                }
+
+                // Progression
+                var total = activeList.items.length;
+                var checkedCount = activeList.items.filter(function (it) { return it.checked; }).length;
+                var pct = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
+                document.getElementById('progressLabel').textContent =
+                    checkedCount + ' / ' + total + (total > 1 ? ' articles' : ' article') + (total > 0 ? ' (' + pct + '%)' : '');
+                var fill = document.getElementById('progressFill');
+                fill.style.width = pct + '%';
+                fill.classList.toggle('complete', total > 0 && checkedCount === total);
+                document.getElementById('replayVictoryBtn').style.display = (total > 0 && checkedCount === total) ? 'inline-flex' : 'none';
+
+                // Onglets
+                var tabBtns = document.querySelectorAll('.tab-btn');
+                for (var t = 0; t < tabBtns.length; t++) {
+                    tabBtns[t].classList.toggle('active', tabBtns[t].getAttribute('data-tab') === state.tab);
+                }
+                var views = ['list', 'search', 'share'];
+                for (var v = 0; v < views.length; v++) {
+                    var viewEl = document.getElementById('view-' + views[v]);
+                    if (viewEl) viewEl.classList.toggle('active', state.tab === views[v]);
+                }
+
+                renderFilters(activeList);
+                renderItems(activeList);
+                renderSearch();
+                renderShare(activeList);
+            }
+
+            function renderFilters(activeList) {
+                var container = document.getElementById('categoryFilters');
+                var counts = { all: activeList.items.filter(function (i) { return !i.checked; }).length };
+                for (var i = 0; i < activeList.items.length; i++) {
+                    var it = activeList.items[i];
+                    if (!it.checked) {
+                        counts[it.category] = (counts[it.category] || 0) + 1;
+                    }
+                }
+                var html = '<button type="button" class="filter-chip ' + (state.filterCategory === 'all' ? 'active' : '') + '" data-filter="all">Tout (' + counts.all + ')</button>';
+                for (var c = 0; c < CATEGORIES.length; c++) {
+                    var cat = CATEGORIES[c];
+                    var cnt = counts[cat.id] || 0;
+                    if (cnt > 0 || state.filterCategory === cat.id) {
+                        html += '<button type="button" class="filter-chip ' + (state.filterCategory === cat.id ? 'active' : '') + '" data-filter="' + cat.id + '">' + cat.emoji + ' ' + escapeHtml(cat.label) + (cnt > 0 ? ' (' + cnt + ')' : '') + '</button>';
+                    }
+                }
+                container.innerHTML = html;
+            }
+
+            function itemCardHtml(item, listId, showListBadge) {
+                var cat = getCategoryObj(item.category);
+                var authorClass = item.author === 'Emilie' ? 'badge-emilie' : 'badge-romain';
+                var listObj = null;
+                if (showListBadge) {
+                    for (var i = 0; i < state.lists.length; i++) {
+                        if (state.lists[i].id === listId) listObj = state.lists[i];
+                    }
+                }
+                return '' +
+                    '<div class="item-card ' + (item.checked ? 'checked' : '') + '" data-item-id="' + escapeHtml(item.id) + '" data-list-id="' + escapeHtml(listId) + '">' +
+                        '<button type="button" class="check-btn" data-action="toggle" aria-label="Cocher">' + (item.checked ? '✓' : '') + '</button>' +
+                        '<div class="item-body">' +
+                            '<div class="item-name">' + escapeHtml(item.name) + '</div>' +
+                            '<div class="item-badges">' +
+                                '<button type="button" class="badge badge-aisle-btn" data-action="category">' + cat.emoji + ' ' + escapeHtml(cat.label) + '</button>' +
+                                '<span class="badge ' + authorClass + '">' + escapeHtml(item.author) + '</span>' +
+                                (listObj ? '<span class="badge badge-list">' + escapeHtml(listObj.emoji + ' ' + listObj.name) + '</span>' : '') +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="item-actions">' +
+                            '<div class="qty-control">' +
+                                '<button type="button" class="qty-btn" data-action="minus" aria-label="Diminuer">−</button>' +
+                                '<span class="qty-val">' + item.qty + '</span>' +
+                                '<button type="button" class="qty-btn" data-action="plus" aria-label="Augmenter">+</button>' +
+                            '</div>' +
+                            '<button type="button" class="del-btn" data-action="delete" aria-label="Supprimer">🗑️</button>' +
+                        '</div>' +
+                    '</div>';
+            }
+
+            function renderItems(activeList) {
+                var activeBox = document.getElementById('activeItemsContainer');
+                var cartBox = document.getElementById('cartItemsContainer');
+
+                var toBuy = activeList.items.filter(function (it) {
+                    if (it.checked) return false;
+                    if (state.filterCategory !== 'all' && it.category !== state.filterCategory) return false;
+                    return true;
+                });
+                var inCart = activeList.items.filter(function (it) { return it.checked; });
+
+                if (activeList.items.length === 0) {
+                    var sugHtml = QUICK_SUGGESTIONS.map(function (s) {
+                        return '<button type="button" class="suggestion-chip" data-suggest="' + escapeHtml(s) + '">+ ' + escapeHtml(s) + '</button>';
+                    }).join('');
+                    activeBox.innerHTML =
+                        '<div class="empty-state">' +
+                            '<div class="empty-emoji">🛒</div>' +
+                            '<p class="empty-title">Votre liste est vide</p>' +
+                            '<p class="empty-sub">Ajoutez un produit ci-dessous ou touchez une suggestion :</p>' +
+                            '<div class="suggestions-wrap">' + sugHtml + '</div>' +
+                        '</div>';
+                    cartBox.innerHTML = '';
+                    return;
+                }
+
+                if (toBuy.length === 0) {
+                    activeBox.innerHTML =
+                        '<div class="empty-state" style="padding: 18px 14px;">' +
+                            '<div class="empty-emoji" style="font-size: 28px;">✨</div>' +
+                            '<p class="empty-title">' + (state.filterCategory === 'all' ? 'Tout est dans le panier !' : 'Rien dans ce rayon') + '</p>' +
+                            '<p class="empty-sub" style="margin-bottom:0;">' + (state.filterCategory === 'all' ? 'Vous pouvez vider le panier ou ajouter un autre article.' : 'Sélectionnez « Tout » pour voir les autres rayons.') + '</p>' +
+                        '</div>';
+                } else {
+                    var groupedHtml = '';
+                    for (var c = 0; c < CATEGORIES.length; c++) {
+                        var cat = CATEGORIES[c];
+                        var items = toBuy.filter(function (it) { return it.category === cat.id; });
+                        if (items.length === 0) continue;
+                        groupedHtml +=
+                            '<div class="aisle-section">' +
+                                '<div class="aisle-header"><span>' + cat.emoji + ' ' + escapeHtml(cat.label) + '</span><span>' + items.length + '</span></div>' +
+                                '<div class="item-list">' + items.map(function (it) { return itemCardHtml(it, activeList.id, false); }).join('') + '</div>' +
+                            '</div>';
+                    }
+                    activeBox.innerHTML = groupedHtml;
+                }
+
+                if (inCart.length === 0) {
+                    cartBox.innerHTML = '';
+                } else {
+                    cartBox.innerHTML =
+                        '<div class="cart-section">' +
+                            '<div class="cart-header">' +
+                                '<button type="button" class="cart-toggle-btn" id="toggleCartBtn">' + (state.cartExpanded ? '▾' : '▸') + ' Dans le panier (' + inCart.length + ')</button>' +
+                                '<button type="button" class="clear-cart-btn" id="clearCartBtn">Vider le panier</button>' +
+                            '</div>' +
+                            (state.cartExpanded
+                                ? '<div class="item-list">' + inCart.map(function (it) { return itemCardHtml(it, activeList.id, false); }).join('') + '</div>'
+                                : '') +
+                        '</div>';
+                }
+            }
+
+            function renderSearch() {
+                var query = normalizeText(document.getElementById('searchInput').value);
+                var scopeBtns = document.querySelectorAll('.scope-btn');
+                for (var s = 0; s < scopeBtns.length; s++) {
+                    scopeBtns[s].classList.toggle('active', scopeBtns[s].getAttribute('data-scope') === state.searchScope);
+                }
+
+                var resultsBox = document.getElementById('searchResults');
+                var targets = state.searchScope === 'all' ? state.lists : [getActiveList()];
+                var matches = [];
+
+                for (var i = 0; i < targets.length; i++) {
+                    var l = targets[i];
+                    for (var j = 0; j < l.items.length; j++) {
+                        var it = l.items[j];
+                        if (!query || normalizeText(it.name).indexOf(query) !== -1) {
+                            matches.push({ item: it, listId: l.id });
+                        }
+                    }
+                }
+
+                if (matches.length === 0) {
+                    resultsBox.innerHTML = '<div class="empty-state"><div class="empty-emoji">🔎</div><p class="empty-title">Aucun résultat</p><p class="empty-sub">Essayez un autre mot-clé ou élargissez à toutes les listes.</p></div>';
+                    return;
+                }
+
+                resultsBox.innerHTML = '<div class="item-list">' + matches.map(function (m) {
+                    return itemCardHtml(m.item, m.listId, state.searchScope === 'all');
+                }).join('') + '</div>';
+            }
+
+            function renderShare(activeList) {
+                document.getElementById('shareListName').textContent = activeList.name;
+                document.getElementById('shareCodeBox').textContent = activeList.code || 'COURSE';
+            }
+
+            /* =========================================================
+               ACTIONS SUR LES ARTICLES & LISTES
+               ========================================================= */
+            function updatePreview(val) {
+                var pill = document.getElementById('previewPill');
+                var trimmed = String(val || '').trim();
+                if (!trimmed) {
+                    pill.classList.remove('visible');
+                    pill.textContent = '';
+                    return;
+                }
+                var catId = optionCategory === 'auto' ? detectCategory(trimmed) : optionCategory;
+                var cat = getCategoryObj(catId);
+                pill.textContent = cat.emoji + ' ' + cat.label + (optionCategory === 'auto' ? ' (auto)' : '');
+                pill.classList.add('visible');
+            }
+
+            function addItem(rawName, customQty, customCat) {
+                var name = String(rawName || '').trim();
+                if (!name) return false;
+                name = name.charAt(0).toUpperCase() + name.slice(1);
+                var qty = customQty || optionQty || 1;
+                var catId = customCat || (optionCategory !== 'auto' ? optionCategory : detectCategory(name));
+                var activeList = getActiveList();
+
+                activeList.items.unshift({
+                    id: uid(),
+                    name: name,
+                    qty: qty,
+                    category: catId,
+                    author: state.author,
+                    checked: false
+                });
+
+                if (customCat || optionCategory !== 'auto') {
+                    state.customCategories[normalizeText(name)] = catId;
+                }
+
+                optionQty = 1;
+                optionCategory = 'auto';
+                var input = document.getElementById('itemInput');
+                if (input) input.value = '';
+                updatePreview('');
+                lastVictoryKey = '';
+                saveState();
+                render();
+                showToast('Ajouté : ' + name);
+                return true;
+            }
+
+            function parseSpokenItems(text) {
+                var cleaned = String(text || '').trim();
+                if (!cleaned) return [];
+                var parts = cleaned.split(/\s*(?:;|,|\bet\b|\bpuis\b|\bensuite\b)\s*/i);
+                var out = [];
+
+                for (var i = 0; i < parts.length; i++) {
+                    var seg = parts[i].trim().replace(/[.!?]+$/g, '');
+                    if (!seg) continue;
+
+                    var qty = 1;
+                    var numMatch = seg.match(/^(\d+)\s+(.+)$/);
+                    if (numMatch) {
+                        qty = Math.max(1, parseInt(numMatch[1], 10) || 1);
+                        seg = numMatch[2].trim();
+                    } else {
+                        var wordMatch = seg.match(/^(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze)\s+(.+)$/i);
+                        if (wordMatch) {
+                            qty = NUMBER_WORDS[wordMatch[1].toLowerCase()] || 1;
+                            seg = wordMatch[2].trim();
+                        }
+                    }
+
+                    // Nettoyer les articles en début de produit
+                    seg = seg.replace(/^(du|de la|de l'|de l’|des|d'|d’|un|une|le|la|les)\s+/i, '').trim();
+                    if (seg.length > 0) {
+                        out.push({
+                            name: seg.charAt(0).toUpperCase() + seg.slice(1),
+                            qty: qty
+                        });
+                    }
+                }
+                return out;
+            }
+
+            function addSpokenItems(text) {
+                var items = parseSpokenItems(text);
+                if (items.length === 0) {
+                    showToast('Aucun produit reconnu.');
+                    return;
+                }
+                var activeList = getActiveList();
+                for (var i = items.length - 1; i >= 0; i--) {
+                    activeList.items.unshift({
+                        id: uid(),
+                        name: items[i].name,
+                        qty: items[i].qty,
+                        category: detectCategory(items[i].name),
+                        author: state.author,
+                        checked: false
+                    });
+                }
+                var input = document.getElementById('itemInput');
+                if (input) input.value = '';
+                updatePreview('');
+                lastVictoryKey = '';
+                saveState();
+                render();
+                showToast(items.length === 1 ? 'Ajouté : ' + items[0].name : items.length + ' produits ajoutés !');
+            }
+
+            function checkVictory() {
+                var activeList = getActiveList();
+                var total = activeList.items.length;
+                var allChecked = total > 0 && activeList.items.every(function (it) { return it.checked; });
+                if (allChecked) {
+                    var key = activeList.id + '_' + total;
+                    if (lastVictoryKey !== key) {
+                        lastVictoryKey = key;
+                        triggerVictory();
+                    }
+                }
+            }
+
+            function triggerVictory() {
+                var activeList = getActiveList();
+                document.getElementById('victorySub').textContent =
+                    'Romain & Emilie ont coché les ' + activeList.items.length + ' articles de « ' + activeList.name + ' ».';
+                document.getElementById('victoryOverlay').classList.add('open');
+                launchConfetti();
+            }
+
+            function launchConfetti() {
+                var layer = document.getElementById('confettiLayer');
+                layer.innerHTML = '';
+                layer.classList.add('active');
+                var colors = ['#059669', '#10B981', '#F59E0B', '#EC4899', '#3B82F6', '#8B5CF6'];
+                for (var i = 0; i < 42; i++) {
+                    var piece = document.createElement('div');
+                    piece.className = 'confetti-piece';
+                    piece.style.left = Math.random() * 100 + '%';
+                    piece.style.backgroundColor = colors[i % colors.length];
+                    piece.style.animationDuration = (2.2 + Math.random() * 1.8) + 's';
+                    piece.style.animationDelay = (Math.random() * 0.45) + 's';
+                    layer.appendChild(piece);
+                }
+                setTimeout(function () {
+                    layer.classList.remove('active');
+                    layer.innerHTML = '';
+                }, 4600);
+            }
+
+            function closeVictory() {
+                document.getElementById('victoryOverlay').classList.remove('open');
+            }
+
+            function clearCheckedItems() {
+                var activeList = getActiveList();
+                activeList.items = activeList.items.filter(function (it) { return !it.checked; });
+                lastVictoryKey = '';
+                saveState();
+                render();
+                showToast('Panier vidé');
+            }
+
+            /* =========================================================
+               TIROIRS (BOTTOM SHEETS)
+               ========================================================= */
+            function openListsSheet() {
+                stopVoiceRecording({ abort: true });
+                renamingListId = null;
+                deletingListId = null;
+                renderListsSheet();
+                document.getElementById('listsSheet').classList.add('open');
+            }
+
+            function closeSheet(id) {
+                stopVoiceRecording({ abort: true });
+                var el = document.getElementById(id);
+                if (el) el.classList.remove('open');
+            }
+
+            function renderListsSheet() {
+                var box = document.getElementById('listsContainer');
+                var html = '';
+                for (var i = 0; i < state.lists.length; i++) {
+                    var l = state.lists[i];
+                    var total = l.items.length;
+                    var done = l.items.filter(function (it) { return it.checked; }).length;
+                    var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                    var isActive = l.id === state.activeListId;
+
+                    html += '<div class="list-row ' + (isActive ? 'active' : '') + '" data-list-id="' + escapeHtml(l.id) + '">';
+                    if (renamingListId === l.id) {
+                        html +=
+                            '<div style="display:flex; gap:6px; align-items:center;">' +
+                                '<input type="text" class="rename-input" value="' + escapeHtml(l.name) + '" style="flex:1; padding:8px 10px;">' +
+                                '<button type="button" class="confirm-yes" data-list-action="save-rename" style="background:#059669;">OK</button>' +
+                                '<button type="button" class="confirm-no" data-list-action="cancel-rename">✕</button>' +
+                            '</div>';
+                    } else {
+                        html +=
+                            '<div class="list-row-top">' +
+                                '<button type="button" class="list-row-main" data-list-action="select">' +
+                                    '<span style="font-size:20px;">' + escapeHtml(l.emoji) + '</span>' +
+                                    '<div style="min-width:0;">' +
+                                        '<div class="list-row-title">' + escapeHtml(l.name) + '</div>' +
+                                        '<div class="list-row-count">' + done + ' / ' + total + ' articles</div>' +
+                                    '</div>' +
+                                '</button>' +
+                                '<div class="list-row-actions">' +
+                                    '<button type="button" class="small-icon-btn" data-list-action="rename" aria-label="Renommer">✏️</button>' +
+                                    (state.lists.length > 1 ? '<button type="button" class="small-icon-btn" data-list-action="ask-delete" aria-label="Supprimer">🗑️</button>' : '') +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="mini-progress"><div class="mini-progress-fill" style="width:' + pct + '%;"></div></div>';
+                    }
+
+                    if (deletingListId === l.id) {
+                        html +=
+                            '<div class="confirm-bar">' +
+                                '<span>Supprimer cette liste ?</span>' +
+                                '<div class="confirm-btns">' +
+                                    '<button type="button" class="confirm-yes" data-list-action="confirm-delete">Oui</button>' +
+                                    '<button type="button" class="confirm-no" data-list-action="cancel-delete">Non</button>' +
+                                '</div>' +
+                            '</div>';
+                    }
+                    html += '</div>';
+                }
+                box.innerHTML = html;
+
+                var emojiPicker = document.getElementById('newListEmojiPicker');
+                emojiPicker.innerHTML = LIST_EMOJIS.map(function (em) {
+                    return '<button type="button" class="emoji-opt ' + (em === newListEmoji ? 'active' : '') + '" data-emoji="' + em + '">' + em + '</button>';
+                }).join('');
+            }
+
+            function openOptionsSheet() {
+                stopVoiceRecording({ abort: true });
+                document.getElementById('optQtyVal').textContent = optionQty;
+                var grid = document.getElementById('optCategoryGrid');
+                var html = '<button type="button" class="category-opt ' + (optionCategory === 'auto' ? 'active' : '') + '" data-opt-cat="auto">✨ Auto</button>';
+                for (var i = 0; i < CATEGORIES.length; i++) {
+                    var c = CATEGORIES[i];
+                    html += '<button type="button" class="category-opt ' + (optionCategory === c.id ? 'active' : '') + '" data-opt-cat="' + c.id + '">' + c.emoji + ' ' + escapeHtml(c.label) + '</button>';
+                }
+                grid.innerHTML = html;
+                document.getElementById('optionsSheet').classList.add('open');
+            }
+
+            function openCategorySheet(itemId) {
+                stopVoiceRecording({ abort: true });
+                var found = findItemAndList(itemId, null);
+                if (!found) return;
+                editingCategoryItemId = itemId;
+                document.getElementById('categorySheetTitle').textContent = 'Rayon : ' + found.item.name;
+                var grid = document.getElementById('categorySheetGrid');
+                grid.innerHTML = CATEGORIES.map(function (c) {
+                    return '<button type="button" class="category-opt ' + (found.item.category === c.id ? 'active' : '') + '" data-set-cat="' + c.id + '">' + c.emoji + ' ' + escapeHtml(c.label) + '</button>';
+                }).join('');
+                document.getElementById('categorySheet').classList.add('open');
+            }
+
+            function openVoiceFallback(reason) {
+                stopVoiceRecording({ abort: true });
+                document.getElementById('voiceFallbackReason').textContent = reason || 'Le micro direct n’est pas disponible.';
+                document.getElementById('voiceFallbackSheet').classList.add('open');
+                setTimeout(function () {
+                    var ta = document.getElementById('voiceFallbackInput');
+                    if (ta) ta.focus();
+                }, 150);
+            }
+
+            /* =========================================================
+               RECONNAISSANCE VOCALE (OPTIMISÉE IPHONE / IOS SAFARI)
+               ========================================================= */
             var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
             var recognition = null;
             var isListening = false;
             var finalTranscript = '';
             var lastInterimTranscript = '';
-            var voiceAddedForSession = false;
+            var voiceFinalized = false;
             var voiceSilenceTimer = null;
             var voiceMaxTimer = null;
 
@@ -17,23 +2181,14 @@
                     micBtn.classList.toggle('listening', active);
                     micBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
                 }
-                if (pill) {
-                    pill.classList.toggle('visible', active);
-                }
+                if (pill) pill.classList.toggle('visible', active);
             }
 
             function clearVoiceTimers() {
-                if (voiceSilenceTimer) {
-                    clearTimeout(voiceSilenceTimer);
-                    voiceSilenceTimer = null;
-                }
-                if (voiceMaxTimer) {
-                    clearTimeout(voiceMaxTimer);
-                    voiceMaxTimer = null;
-                }
+                if (voiceSilenceTimer) { clearTimeout(voiceSilenceTimer); voiceSilenceTimer = null; }
+                if (voiceMaxTimer) { clearTimeout(voiceMaxTimer); voiceMaxTimer = null; }
             }
 
-            // Libère immédiatement la session audio iOS Safari (indicateur micro orange)
             function stopVoiceRecording(options) {
                 var shouldAbort = Boolean(options && options.abort);
                 clearVoiceTimers();
@@ -50,98 +2205,65 @@
                     rec.onend = null;
                     rec.onspeechend = null;
                 } catch (err) {
-                    // Ignorer si déjà détaché
+                    // Ignorer
                 }
-
-                try {
-                    rec.stop();
-                } catch (err) {
-                    // Ignorer si déjà arrêté
-                }
-
+                try { rec.stop(); } catch (err) {}
                 if (shouldAbort) {
-                    try {
-                        rec.abort();
-                    } catch (err) {
-                        // Ignorer si déjà libéré
-                    }
+                    try { rec.abort(); } catch (err) {}
                 }
             }
 
-            function stopVoiceInput() {
-                stopVoiceRecording({ abort: true });
-            }
-
-            function commitVoiceTextAndStop(text) {
-                if (voiceAddedForSession) return;
+            function commitVoiceAndStop(text) {
+                if (voiceFinalized) return;
                 var cleaned = String(text || '').trim();
-                if (!cleaned) {
-                    stopVoiceRecording({ abort: true });
-                    return;
-                }
-                voiceAddedForSession = true;
+                voiceFinalized = true;
                 stopVoiceRecording({ abort: true });
                 finalTranscript = '';
                 lastInterimTranscript = '';
-                addSpokenItems(cleaned);
+                if (cleaned) {
+                    addSpokenItems(cleaned);
+                }
             }
 
             function startVoiceInput() {
                 if (!SpeechRecognitionCtor) {
-                    openVoiceFallback('Votre navigateur ne prend pas en charge la reconnaissance vocale directe (Web Speech API).');
+                    openVoiceFallback('Votre navigateur ne prend pas en charge la reconnaissance vocale directe.');
                     return;
                 }
-
                 if (isListening || recognition) {
                     stopVoiceRecording({ abort: true });
                     return;
                 }
-
                 try {
                     var rec = new SpeechRecognitionCtor();
                     recognition = rec;
                     rec.lang = 'fr-FR';
-                    rec.interimResults = true;
                     rec.continuous = false;
+                    rec.interimResults = true;
                     rec.maxAlternatives = 1;
                     finalTranscript = '';
                     lastInterimTranscript = '';
-                    voiceAddedForSession = false;
+                    voiceFinalized = false;
 
                     rec.onstart = function () {
                         setListeningUI(true);
                         clearVoiceTimers();
-                        // Sécurité maximale si iOS ne déclenche jamais onend
                         voiceMaxTimer = setTimeout(function () {
-                            var fallbackText = (finalTranscript || lastInterimTranscript).trim();
-                            if (fallbackText && !voiceAddedForSession) {
-                                commitVoiceTextAndStop(fallbackText);
-                            } else {
-                                stopVoiceRecording({ abort: true });
-                            }
+                            commitVoiceAndStop(finalTranscript || lastInterimTranscript);
                         }, 12000);
                     };
 
                     rec.onresult = function (event) {
-                        if (voiceAddedForSession) return;
-
+                        if (voiceFinalized) return;
                         var interim = '';
                         var builtFinal = '';
                         for (var i = event.resultIndex; i < event.results.length; i++) {
                             var chunk = event.results[i][0].transcript;
-                            if (event.results[i].isFinal) {
-                                builtFinal += chunk;
-                            } else {
-                                interim += chunk;
-                            }
+                            if (event.results[i].isFinal) builtFinal += chunk;
+                            else interim += chunk;
                         }
-
-                        if (builtFinal) {
-                            finalTranscript += (finalTranscript ? ' ' : '') + builtFinal.trim();
-                        }
-                        if (interim) {
-                            lastInterimTranscript = interim.trim();
-                        }
+                        if (builtFinal) finalTranscript += (finalTranscript ? ' ' : '') + builtFinal.trim();
+                        if (interim) lastInterimTranscript = interim.trim();
 
                         var displayVal = (finalTranscript + (interim ? ' ' + interim : '')).trim();
                         var input = document.getElementById('itemInput');
@@ -150,62 +2272,47 @@
                             updatePreview(displayVal);
                         }
 
-                        // Dès qu'un résultat final est reçu, on ajoute et on coupe immédiatement le micro
                         if (builtFinal.trim()) {
-                            commitVoiceTextAndStop(finalTranscript);
+                            commitVoiceAndStop(finalTranscript);
                             return;
                         }
 
-                        // Timer de silence (2,2 s après le dernier résultat intermédiaire sur iOS)
                         if (voiceSilenceTimer) clearTimeout(voiceSilenceTimer);
                         if (displayVal) {
                             voiceSilenceTimer = setTimeout(function () {
-                                if (!voiceAddedForSession) {
-                                    commitVoiceTextAndStop(finalTranscript || lastInterimTranscript);
-                                }
+                                commitVoiceAndStop(finalTranscript || lastInterimTranscript);
                             }, 2200);
                         }
                     };
 
                     rec.onspeechend = function () {
-                        if (voiceAddedForSession) return;
-                        var pendingText = (finalTranscript || lastInterimTranscript).trim();
-                        if (pendingText) {
-                            commitVoiceTextAndStop(pendingText);
-                        } else {
-                            stopVoiceRecording({ abort: false });
-                        }
+                        commitVoiceAndStop(finalTranscript || lastInterimTranscript);
                     };
 
                     rec.onerror = function (event) {
                         var code = event && event.error ? event.error : '';
                         stopVoiceRecording({ abort: true });
-
                         if (code === 'no-speech') {
-                            showToast('Aucune voix détectée, réessayez.');
-                            return;
-                        }
-                        if (code === 'not-allowed' || code === 'service-not-allowed') {
-                            openVoiceFallback('Permission micro refusée ou bloquée par un aperçu intégré (iframe sans autorisation microphone).');
+                            showToast('Aucune voix détectée.');
+                        } else if (code === 'not-allowed' || code === 'service-not-allowed') {
+                            openVoiceFallback('Autorisation micro refusée ou bloquée par un aperçu intégré.');
                         } else if (code === 'audio-capture') {
                             openVoiceFallback('Aucun microphone détecté sur cet appareil.');
                         } else if (code === 'network') {
-                            openVoiceFallback('Erreur réseau : la dictée vocale directe nécessite une connexion stable.');
-                        } else if (code === 'aborted') {
-                            // Arrêt volontaire : ne pas afficher d'erreur
-                        } else {
-                            openVoiceFallback('Une erreur est survenue avec le microphone direct.');
+                            openVoiceFallback('Erreur réseau : vérifiez votre connexion internet.');
+                        } else if (code !== 'aborted') {
+                            openVoiceFallback('Impossible d’utiliser le micro direct pour le moment.');
                         }
                     };
 
                     rec.onend = function () {
                         var captured = (finalTranscript || lastInterimTranscript).trim();
-                        var alreadyAdded = voiceAddedForSession;
+                        var already = voiceFinalized;
                         finalTranscript = '';
                         lastInterimTranscript = '';
                         stopVoiceRecording({ abort: true });
-                        if (captured && !alreadyAdded) {
-                            voiceAddedForSession = true;
+                        if (captured && !already) {
+                            voiceFinalized = true;
                             addSpokenItems(captured);
                         }
                     };
@@ -216,52 +2323,335 @@
                     openVoiceFallback('Impossible d’activer le microphone direct dans cet environnement.');
                 }
             }
-<!-- ... existing code ... -->
-            function switchTab(tab) {
+
+            /* =========================================================
+               ÉCOUTEURS D'ÉVÉNEMENTS (DÉLÉGATION PROPRE)
+               ========================================================= */
+            document.getElementById('openListsBtn').addEventListener('click', openListsSheet);
+            document.getElementById('optionsBtn').addEventListener('click', openOptionsSheet);
+            document.getElementById('micBtn').addEventListener('click', startVoiceInput);
+            document.getElementById('replayVictoryBtn').addEventListener('click', triggerVictory);
+            document.getElementById('victoryCloseBtn').addEventListener('click', closeVictory);
+            document.getElementById('victoryClearBtn').addEventListener('click', function () {
+                closeVictory();
+                clearCheckedItems();
+            });
+
+            // Profil Romain / Emilie
+            document.querySelector('.profile-toggle').addEventListener('click', function (e) {
+                var btn = e.target.closest('.profile-btn');
+                if (!btn) return;
+                state.author = btn.getAttribute('data-author');
+                saveState();
+                render();
+                showToast('Profil : ' + state.author);
+            });
+
+            // Onglets
+            document.querySelector('.tab-bar').addEventListener('click', function (e) {
+                var btn = e.target.closest('.tab-btn');
+                if (!btn) return;
                 stopVoiceRecording({ abort: true });
-                state.tab = tab;
-<!-- ... existing code ... -->
-            function openListsSheet() {
-                stopVoiceRecording({ abort: true });
-                state.renamingListId = null;
-<!-- ... existing code ... -->
-            function closeListsSheet() {
-                stopVoiceRecording({ abort: true });
-                document.getElementById('listsSheet').classList.remove('open');
-<!-- ... existing code ... -->
-            function openOptionsSheet() {
-                stopVoiceRecording({ abort: true });
-                renderOptionsSheet();
-<!-- ... existing code ... -->
-            function closeOptionsSheet() {
-                stopVoiceRecording({ abort: true });
-                document.getElementById('optionsSheet').classList.remove('open');
-<!-- ... existing code ... -->
-            function openCategorySheet(itemId) {
-                stopVoiceRecording({ abort: true });
-                var found = findItemAndList(itemId, null);
-<!-- ... existing code ... -->
-            function closeCategorySheet() {
-                stopVoiceRecording({ abort: true });
-                document.getElementById('categorySheet').classList.remove('open');
-<!-- ... existing code ... -->
+                state.tab = btn.getAttribute('data-tab');
+                saveState();
+                render();
+            });
+
             // Barre d'ajout rapide
             var itemInput = document.getElementById('itemInput');
+            itemInput.addEventListener('input', function () {
+                updatePreview(itemInput.value);
+            });
             document.getElementById('addForm').addEventListener('submit', function (e) {
                 e.preventDefault();
                 stopVoiceRecording({ abort: true });
                 addItem(itemInput.value);
             });
-<!-- ... existing code ... -->
+
+            // Filtres par rayon
+            document.getElementById('categoryFilters').addEventListener('click', function (e) {
+                var btn = e.target.closest('.filter-chip');
+                if (!btn) return;
+                state.filterCategory = btn.getAttribute('data-filter');
+                saveState();
+                render();
+            });
+
+            // Actions sur les cartes d'articles (liste + recherche)
+            document.querySelector('.app-main').addEventListener('click', function (e) {
+                var sugBtn = e.target.closest('.suggestion-chip');
+                if (sugBtn) {
+                    addItem(sugBtn.getAttribute('data-suggest'), 1);
+                    return;
+                }
+                if (e.target.closest('#toggleCartBtn')) {
+                    state.cartExpanded = !state.cartExpanded;
+                    saveState();
+                    render();
+                    return;
+                }
+                if (e.target.closest('#clearCartBtn')) {
+                    clearCheckedItems();
+                    return;
+                }
+                var scopeBtn = e.target.closest('.scope-btn');
+                if (scopeBtn) {
+                    state.searchScope = scopeBtn.getAttribute('data-scope');
+                    saveState();
+                    renderSearch();
+                    return;
+                }
+                var actionEl = e.target.closest('[data-action]');
+                if (!actionEl) return;
+                var card = actionEl.closest('.item-card');
+                if (!card) return;
+                var itemId = card.getAttribute('data-item-id');
+                var listId = card.getAttribute('data-list-id');
+                var action = actionEl.getAttribute('data-action');
+                var found = findItemAndList(itemId, listId);
+                if (!found) return;
+
+                if (action === 'toggle') {
+                    found.item.checked = !found.item.checked;
+                    saveState();
+                    render();
+                    if (found.item.checked) checkVictory();
+                } else if (action === 'plus') {
+                    found.item.qty += 1;
+                    saveState();
+                    render();
+                } else if (action === 'minus') {
+                    if (found.item.qty > 1) {
+                        found.item.qty -= 1;
+                        saveState();
+                        render();
+                    }
+                } else if (action === 'delete') {
+                    found.list.items.splice(found.index, 1);
+                    saveState();
+                    render();
+                    showToast('Article supprimé');
+                } else if (action === 'category') {
+                    openCategorySheet(itemId);
+                }
+            });
+
+            document.getElementById('searchInput').addEventListener('input', renderSearch);
+
+            // Fermeture des tiroirs (bouton ✕ ou clic fond)
+            var overlays = document.querySelectorAll('.sheet-overlay');
+            for (var o = 0; o < overlays.length; o++) {
+                overlays[o].addEventListener('click', function (e) {
+                    if (e.target === this) closeSheet(this.id);
+                });
+            }
+            document.addEventListener('click', function (e) {
+                var closeBtn = e.target.closest('[data-close]');
+                if (closeBtn) closeSheet(closeBtn.getAttribute('data-close'));
+            });
+
+            // Tiroir Mes listes
+            document.getElementById('listsContainer').addEventListener('click', function (e) {
+                var actionBtn = e.target.closest('[data-list-action]');
+                if (!actionBtn) return;
+                var row = actionBtn.closest('.list-row');
+                var id = row.getAttribute('data-list-id');
+                var action = actionBtn.getAttribute('data-list-action');
+
+                if (action === 'select') {
+                    state.activeListId = id;
+                    state.filterCategory = 'all';
+                    lastVictoryKey = '';
+                    saveState();
+                    render();
+                    closeSheet('listsSheet');
+                } else if (action === 'rename') {
+                    renamingListId = id;
+                    deletingListId = null;
+                    renderListsSheet();
+                } else if (action === 'cancel-rename') {
+                    renamingListId = null;
+                    renderListsSheet();
+                } else if (action === 'save-rename') {
+                    var inp = row.querySelector('.rename-input');
+                    var val = inp ? inp.value.trim() : '';
+                    if (val) {
+                        for (var i = 0; i < state.lists.length; i++) {
+                            if (state.lists[i].id === id) state.lists[i].name = val;
+                        }
+                        renamingListId = null;
+                        saveState();
+                        render();
+                        renderListsSheet();
+                    }
+                } else if (action === 'ask-delete') {
+                    deletingListId = id;
+                    renamingListId = null;
+                    renderListsSheet();
+                } else if (action === 'cancel-delete') {
+                    deletingListId = null;
+                    renderListsSheet();
+                } else if (action === 'confirm-delete') {
+                    if (state.lists.length > 1) {
+                        state.lists = state.lists.filter(function (l) { return l.id !== id; });
+                        if (state.activeListId === id) state.activeListId = state.lists[0].id;
+                        deletingListId = null;
+                        saveState();
+                        render();
+                        renderListsSheet();
+                        showToast('Liste supprimée');
+                    }
+                }
+            });
+
+            document.getElementById('newListEmojiPicker').addEventListener('click', function (e) {
+                var btn = e.target.closest('.emoji-opt');
+                if (!btn) return;
+                newListEmoji = btn.getAttribute('data-emoji');
+                renderListsSheet();
+            });
+
+            document.getElementById('createListBtn').addEventListener('click', function () {
+                var inp = document.getElementById('newListNameInput');
+                var name = inp.value.trim();
+                if (!name) {
+                    showToast('Entrez un nom de liste');
+                    return;
+                }
+                var newList = {
+                    id: uid(),
+                    name: name,
+                    emoji: newListEmoji,
+                    code: generateCode(),
+                    items: []
+                };
+                state.lists.push(newList);
+                state.activeListId = newList.id;
+                state.filterCategory = 'all';
+                inp.value = '';
+                saveState();
+                render();
+                closeSheet('listsSheet');
+                showToast('Liste créée : ' + name);
+            });
+
+            document.getElementById('listsSheet').addEventListener('click', function (e) {
+                var tplBtn = e.target.closest('[data-template]');
+                if (!tplBtn) return;
+                var tpl = TEMPLATES[tplBtn.getAttribute('data-template')];
+                if (!tpl) return;
+                var newList = {
+                    id: uid(),
+                    name: tpl.name,
+                    emoji: tpl.emoji,
+                    code: generateCode(),
+                    items: tpl.items.map(function (itName) {
+                        return {
+                            id: uid(),
+                            name: itName,
+                            qty: 1,
+                            category: detectCategory(itName),
+                            author: state.author,
+                            checked: false
+                        };
+                    })
+                };
+                state.lists.push(newList);
+                state.activeListId = newList.id;
+                state.filterCategory = 'all';
+                saveState();
+                render();
+                closeSheet('listsSheet');
+                showToast('Modèle ajouté : ' + tpl.name);
+            });
+
+            // Tiroir Options
+            document.getElementById('optQtyMinus').addEventListener('click', function () {
+                if (optionQty > 1) {
+                    optionQty -= 1;
+                    document.getElementById('optQtyVal').textContent = optionQty;
+                }
+            });
+            document.getElementById('optQtyPlus').addEventListener('click', function () {
+                optionQty += 1;
+                document.getElementById('optQtyVal').textContent = optionQty;
+            });
+            document.getElementById('optCategoryGrid').addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-opt-cat]');
+                if (!btn) return;
+                optionCategory = btn.getAttribute('data-opt-cat');
+                updatePreview(itemInput.value);
+                openOptionsSheet();
+            });
+
+            // Tiroir Changement de rayon
+            document.getElementById('categorySheetGrid').addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-set-cat]');
+                if (!btn || !editingCategoryItemId) return;
+                var newCat = btn.getAttribute('data-set-cat');
+                var found = findItemAndList(editingCategoryItemId, null);
+                if (found) {
+                    found.item.category = newCat;
+                    state.customCategories[normalizeText(found.item.name)] = newCat;
+                    saveState();
+                    render();
+                    showToast('Rayon mis à jour');
+                }
+                closeSheet('categorySheet');
+            });
+
+            // Tiroir Dictée vocale (repli)
+            document.getElementById('voiceFallbackSheet').addEventListener('click', function (e) {
+                var exBtn = e.target.closest('.voice-example');
+                if (exBtn) {
+                    document.getElementById('voiceFallbackInput').value = exBtn.getAttribute('data-text');
+                }
+            });
             document.getElementById('voiceParseAddBtn').addEventListener('click', function () {
                 stopVoiceRecording({ abort: true });
-                var input = document.getElementById('voiceFallbackInput');
-<!-- ... existing code ... -->
-            // Couper immédiatement le micro si la page est mise en arrière-plan (iOS Safari)
-            document.addEventListener('visibilitychange', function () {
-                if (document.hidden) {
-                    stopVoiceRecording({ abort: true });
+                var ta = document.getElementById('voiceFallbackInput');
+                var val = ta.value.trim();
+                if (!val) {
+                    showToast('Écrivez ou dictez au moins un produit');
+                    return;
                 }
+                addSpokenItems(val);
+                ta.value = '';
+                closeSheet('voiceFallbackSheet');
+            });
+            document.getElementById('voiceRetryBtn').addEventListener('click', function () {
+                closeSheet('voiceFallbackSheet');
+                startVoiceInput();
+            });
+
+            // Partage & copie
+            document.getElementById('copyCodeBtn').addEventListener('click', function () {
+                var code = getActiveList().code || 'COURSE';
+                var temp = document.createElement('textarea');
+                temp.value = code;
+                document.body.appendChild(temp);
+                temp.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Code copié : ' + code);
+                } catch (err) {
+                    showToast('Code : ' + code);
+                }
+                document.body.removeChild(temp);
+            });
+            document.getElementById('shareNativeBtn').addEventListener('click', function () {
+                var activeList = getActiveList();
+                var text = 'Rejoins ma liste « ' + activeList.name + ' » sur Nos Courses ! Code : ' + (activeList.code || 'COURSE');
+                if (navigator.share) {
+                    navigator.share({ title: 'Nos Courses', text: text }).catch(function () {});
+                } else {
+                    showToast('Utilisez « Copier le code » pour partager.');
+                }
+            });
+
+            // Couper immédiatement le micro si l'app passe en arrière-plan (iOS Safari)
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) stopVoiceRecording({ abort: true });
             });
             window.addEventListener('pagehide', function () {
                 stopVoiceRecording({ abort: true });
