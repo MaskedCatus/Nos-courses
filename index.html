@@ -1344,6 +1344,10 @@
                         <span class="pwa-step-icon">🤖</span>
                         <div><strong>Android (Chrome) :</strong> touchez <em>⋮</em> puis <strong>« Installer l'application »</strong>.</div>
                     </div>
+                    <div class="pwa-step">
+                        <span class="pwa-step-icon">🎤</span>
+                        <div><strong>Astuce micro sur iPhone :</strong> pour éviter la demande d'autorisation à chaque ouverture, allez dans <strong>Réglages → Apps → Safari → Microphone → Autoriser</strong> (ou utilisez la touche 🎤 du clavier iPhone dans le champ texte).</div>
+                    </div>
                 </div>
             </section>
         </main>
@@ -1446,6 +1450,7 @@
                 <button type="button" class="sheet-close" data-close="voiceFallbackSheet">✕</button>
             </div>
             <div class="voice-reason-box" id="voiceFallbackReason"></div>
+            <p style="font-size:12px; color:#64748B; margin:0 0 8px;">💡 <strong>Astuce iPhone :</strong> sur Safari/PWA, iOS redemande souvent l'accès au micro à chaque ouverture. Pour l'autoriser durablement : <strong>Réglages → Apps → Safari → Microphone → Autoriser</strong>.</p>
             <label class="field-label" for="voiceFallbackInput">Utilisez le micro 🎤 de votre clavier mobile puis validez :</label>
             <textarea id="voiceFallbackInput" class="voice-textarea" placeholder="Ex : deux tomates, du lait et du pain"></textarea>
             <div class="template-row" style="margin-bottom: 12px;">
@@ -2167,10 +2172,11 @@
             var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
             var recognition = null;
             var isListening = false;
-            var finalTranscript = '';
-            var lastInterimTranscript = '';
-            var voiceFinalized = false;
+            var voiceSessionId = 0;
+            var voiceFinalHandled = false;
+            var voiceLastTranscript = '';
             var voiceSilenceTimer = null;
+            var voiceEndFallbackTimer = null;
             var voiceMaxTimer = null;
 
             function setListeningUI(active) {
@@ -2186,18 +2192,12 @@
 
             function clearVoiceTimers() {
                 if (voiceSilenceTimer) { clearTimeout(voiceSilenceTimer); voiceSilenceTimer = null; }
+                if (voiceEndFallbackTimer) { clearTimeout(voiceEndFallbackTimer); voiceEndFallbackTimer = null; }
                 if (voiceMaxTimer) { clearTimeout(voiceMaxTimer); voiceMaxTimer = null; }
             }
 
-            function stopVoiceRecording(options) {
-                var shouldAbort = Boolean(options && options.abort);
-                clearVoiceTimers();
-                setListeningUI(false);
-
-                var rec = recognition;
-                recognition = null;
+            function detachAndAbort(rec) {
                 if (!rec) return;
-
                 try {
                     rec.onstart = null;
                     rec.onresult = null;
@@ -2207,22 +2207,50 @@
                 } catch (err) {
                     // Ignorer
                 }
-                try { rec.stop(); } catch (err) {}
-                if (shouldAbort) {
-                    try { rec.abort(); } catch (err) {}
-                }
+                try { rec.abort(); } catch (err) {}
             }
 
-            function commitVoiceAndStop(text) {
-                if (voiceFinalized) return;
+            function stopVoiceRecording(options) {
+                var userCancelled = Boolean(options && options.userCancelled);
+                clearVoiceTimers();
+                setListeningUI(false);
+
+                var rec = recognition;
+                if (!rec) return;
+
+                if (userCancelled) {
+                    voiceSessionId += 1;
+                    recognition = null;
+                    try { rec.stop(); } catch (err) {}
+                    detachAndAbort(rec);
+                    return;
+                }
+
+                // Appel stop() propre (recommandé sur iOS Safari pour libérer l'audio)
+                var stoppingSession = voiceSessionId;
+                try { rec.stop(); } catch (err) {}
+
+                // Filet de sécurité : si onend ne se déclenche pas sous 900ms, on force la libération
+                voiceEndFallbackTimer = setTimeout(function () {
+                    voiceEndFallbackTimer = null;
+                    if (stoppingSession === voiceSessionId && recognition === rec) {
+                        recognition = null;
+                        detachAndAbort(rec);
+                        setListeningUI(false);
+                    }
+                }, 900);
+            }
+
+            function commitVoiceAndStop(text, sessionId) {
+                if (sessionId !== voiceSessionId || voiceFinalHandled) return;
                 var cleaned = String(text || '').trim();
-                voiceFinalized = true;
-                stopVoiceRecording({ abort: true });
-                finalTranscript = '';
-                lastInterimTranscript = '';
+                voiceFinalHandled = true;
+                voiceLastTranscript = '';
+                clearVoiceTimers();
                 if (cleaned) {
                     addSpokenItems(cleaned);
                 }
+                stopVoiceRecording({ userCancelled: false });
             }
 
             function startVoiceInput() {
@@ -2231,9 +2259,17 @@
                     return;
                 }
                 if (isListening || recognition) {
-                    stopVoiceRecording({ abort: true });
+                    stopVoiceRecording({ userCancelled: true });
                     return;
                 }
+
+                // Réinitialisation complète avant chaque nouvelle session
+                clearVoiceTimers();
+                voiceFinalHandled = false;
+                voiceLastTranscript = '';
+                voiceSessionId += 1;
+                var sessionId = voiceSessionId;
+
                 try {
                     var rec = new SpeechRecognitionCtor();
                     recognition = rec;
@@ -2241,20 +2277,19 @@
                     rec.continuous = false;
                     rec.interimResults = true;
                     rec.maxAlternatives = 1;
-                    finalTranscript = '';
-                    lastInterimTranscript = '';
-                    voiceFinalized = false;
 
                     rec.onstart = function () {
+                        if (sessionId !== voiceSessionId) return;
                         setListeningUI(true);
                         clearVoiceTimers();
                         voiceMaxTimer = setTimeout(function () {
-                            commitVoiceAndStop(finalTranscript || lastInterimTranscript);
+                            if (sessionId !== voiceSessionId) return;
+                            commitVoiceAndStop(voiceLastTranscript, sessionId);
                         }, 12000);
                     };
 
                     rec.onresult = function (event) {
-                        if (voiceFinalized) return;
+                        if (sessionId !== voiceSessionId || voiceFinalHandled) return;
                         var interim = '';
                         var builtFinal = '';
                         for (var i = event.resultIndex; i < event.results.length; i++) {
@@ -2262,36 +2297,42 @@
                             if (event.results[i].isFinal) builtFinal += chunk;
                             else interim += chunk;
                         }
-                        if (builtFinal) finalTranscript += (finalTranscript ? ' ' : '') + builtFinal.trim();
-                        if (interim) lastInterimTranscript = interim.trim();
-
-                        var displayVal = (finalTranscript + (interim ? ' ' + interim : '')).trim();
-                        var input = document.getElementById('itemInput');
-                        if (input && displayVal) {
-                            input.value = displayVal;
-                            updatePreview(displayVal);
+                        var displayVal = (builtFinal || interim).trim();
+                        if (displayVal) {
+                            voiceLastTranscript = displayVal;
+                            var input = document.getElementById('itemInput');
+                            if (input) {
+                                input.value = displayVal;
+                                updatePreview(displayVal);
+                            }
                         }
 
                         if (builtFinal.trim()) {
-                            commitVoiceAndStop(finalTranscript);
+                            commitVoiceAndStop(builtFinal.trim(), sessionId);
                             return;
                         }
 
                         if (voiceSilenceTimer) clearTimeout(voiceSilenceTimer);
-                        if (displayVal) {
+                        if (voiceLastTranscript) {
                             voiceSilenceTimer = setTimeout(function () {
-                                commitVoiceAndStop(finalTranscript || lastInterimTranscript);
-                            }, 2200);
+                                if (sessionId !== voiceSessionId) return;
+                                commitVoiceAndStop(voiceLastTranscript, sessionId);
+                            }, 2000);
                         }
                     };
 
                     rec.onspeechend = function () {
-                        commitVoiceAndStop(finalTranscript || lastInterimTranscript);
+                        if (sessionId !== voiceSessionId) return;
+                        commitVoiceAndStop(voiceLastTranscript, sessionId);
                     };
 
                     rec.onerror = function (event) {
+                        if (sessionId !== voiceSessionId) return;
                         var code = event && event.error ? event.error : '';
-                        stopVoiceRecording({ abort: true });
+                        clearVoiceTimers();
+                        recognition = null;
+                        detachAndAbort(rec);
+                        setListeningUI(false);
                         if (code === 'no-speech') {
                             showToast('Aucune voix détectée.');
                         } else if (code === 'not-allowed' || code === 'service-not-allowed') {
@@ -2306,20 +2347,24 @@
                     };
 
                     rec.onend = function () {
-                        var captured = (finalTranscript || lastInterimTranscript).trim();
-                        var already = voiceFinalized;
-                        finalTranscript = '';
-                        lastInterimTranscript = '';
-                        stopVoiceRecording({ abort: true });
+                        if (sessionId !== voiceSessionId) return;
+                        var captured = voiceLastTranscript.trim();
+                        var already = voiceFinalHandled;
+                        voiceFinalHandled = true;
+                        voiceLastTranscript = '';
+                        clearVoiceTimers();
+                        recognition = null;
+                        setListeningUI(false);
                         if (captured && !already) {
-                            voiceFinalized = true;
                             addSpokenItems(captured);
                         }
                     };
 
                     rec.start();
                 } catch (err) {
-                    stopVoiceRecording({ abort: true });
+                    clearVoiceTimers();
+                    recognition = null;
+                    setListeningUI(false);
                     openVoiceFallback('Impossible d’activer le microphone direct dans cet environnement.');
                 }
             }
