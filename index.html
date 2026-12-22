@@ -6,49 +6,52 @@
     <title>Nos Courses</title>
 
     <!-- Configuration PWA plein écran (iOS & Android) -->
-    <meta name="theme-color" content="#059669">
+    <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Nos Courses">
     <meta name="description" content="Liste de courses partagée entre Romain et Emilie">
 
     <!-- Icône SVG inline (data-URI) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23059669'/%3E%3Cpath d='M48 64h14l12 58a10 10 0 0 0 10 8h52a10 10 0 0 0 9.6-7.2L156 80H72' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='88' cy='148' r='10' fill='%23ffffff'/%3E%3Ccircle cx='134' cy='148' r='10' fill='%23ffffff'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23059669'/%3E%3Cpath d='M48 64h14l12 58a10 10 0 0 0 10 8h52a10 10 0 0 0 9.6-7.2L156 80H72' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='88' cy='148' r='10' fill='%23ffffff'/%3E%3Ccircle cx='134' cy='148' r='10' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230A84FF'/%3E%3Cpath d='M48 64h14l12 58a10 10 0 0 0 10 8h52a10 10 0 0 0 9.6-7.2L156 80H72' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='88' cy='148' r='10' fill='%23ffffff'/%3E%3Ccircle cx='134' cy='148' r='10' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230A84FF'/%3E%3Cpath d='M48 64h14l12 58a10 10 0 0 0 10 8h52a10 10 0 0 0 9.6-7.2L156 80H72' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='88' cy='148' r='10' fill='%23ffffff'/%3E%3Ccircle cx='134' cy='148' r='10' fill='%23ffffff'/%3E%3C/svg%3E">
 
     <!-- Manifest PWA inline (standalone) -->
-    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Nos%20Courses%22%2C%22short_name%22%3A%22Nos%20Courses%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F4F7F5%22%2C%22theme_color%22%3A%22%23059669%22%2C%22orientation%22%3A%22portrait%22%2C%22lang%22%3A%22fr%22%7D">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Nos%20Courses%22%2C%22short_name%22%3A%22Nos%20Courses%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%2C%22orientation%22%3A%22portrait%22%2C%22lang%22%3A%22fr%22%7D">
 
     <style>
         /* =========================================================
-           VARIABLES & RESET THÈME CLAIR
+           THÈME RAPPELS iOS — MODE SOMBRE (OLED)
            ========================================================= */
         :root {
-            color-scheme: light;
-            --bg: #F4F7F5;
-            --surface: #FFFFFF;
-            --surface-soft: #F8FAFC;
-            --border: #E2E8F0;
-            --text: #0F172A;
-            --text-muted: #64748B;
-            --emerald: #059669;
-            --emerald-dark: #047857;
-            --emerald-soft: #ECFDF5;
-            --emerald-border: #A7F3D0;
-            --danger: #DC2626;
-            --danger-soft: #FEF2F2;
-            --romain-bg: #E0F2FE;
-            --romain-text: #0369A1;
-            --emilie-bg: #FCE7F3;
-            --emilie-text: #BE185D;
+            color-scheme: dark;
+            --bg: #000000;
+            --surface: #1C1C1E;
+            --surface-elevated: #2C2C2E;
+            --surface-pressed: #3A3A3C;
+            --border: rgba(255, 255, 255, 0.11);
+            --text: #FFFFFF;
+            --text-secondary: #EBEBF5;
+            --text-muted: #8E8E93;
+            --blue: #0A84FF;
+            --blue-light: #409CFF;
+            --blue-soft: rgba(10, 132, 255, 0.18);
+            --blue-border: rgba(10, 132, 255, 0.42);
+            --green: #30D158;
+            --red: #FF453A;
+            --red-soft: rgba(255, 69, 58, 0.18);
+            --romain-bg: rgba(10, 132, 255, 0.22);
+            --romain-text: #64D2FF;
+            --emilie-bg: rgba(255, 55, 95, 0.22);
+            --emilie-text: #FF8FB1;
             --radius-sm: 10px;
             --radius-md: 14px;
-            --radius-lg: 20px;
-            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-            --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.16);
-            --tab-height: 62px;
+            --radius-lg: 18px;
+            --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+            --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.55);
+            --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.8);
+            --tab-height: 60px;
             --addbar-height: 66px;
         }
 
@@ -60,18 +63,19 @@
         html, body {
             margin: 0;
             padding: 0;
-            background: #E2E8E5;
+            background: #000000;
             color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             font-size: 16px;
             line-height: 1.4;
             min-height: 100dvh;
             overscroll-behavior-y: none;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Forcer le thème clair et la haute lisibilité sur tous les champs */
+        /* Champs de saisie en mode sombre natif, haute lisibilité */
         input, textarea, select, button {
-            color-scheme: light;
+            color-scheme: dark;
             font-family: inherit;
         }
 
@@ -79,10 +83,10 @@
         input[type="search"],
         textarea,
         select {
-            background-color: #FFFFFF !important;
-            color: #0F172A !important;
-            caret-color: #059669 !important;
-            border: 1.5px solid var(--border);
+            background-color: #2C2C2E;
+            color: #FFFFFF;
+            caret-color: var(--blue);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: var(--radius-md);
             font-size: 16px;
             outline: none;
@@ -91,15 +95,15 @@
 
         input::placeholder,
         textarea::placeholder {
-            color: #64748B !important;
-            opacity: 1 !important;
+            color: #8E8E93;
+            opacity: 1;
         }
 
         input:focus,
         textarea:focus,
         select:focus {
-            border-color: var(--emerald);
-            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.28);
         }
 
         button {
@@ -126,43 +130,43 @@
             position: relative;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+            box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08);
         }
 
         /* =========================================================
-           EN-TÊTE FIXE
+           EN-TÊTE FIXE TRANSLUCIDE
            ========================================================= */
         .app-header {
             position: sticky;
             top: 0;
             z-index: 20;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border);
-            padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-bottom: 0.5px solid var(--border);
+            padding: calc(10px + env(safe-area-inset-top)) 16px 12px;
         }
 
         .header-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 10px;
         }
 
         .list-selector-btn {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            max-width: 62%;
-            padding: 8px 12px;
+            max-width: 60%;
+            padding: 7px 12px;
             border-radius: 999px;
-            background: var(--emerald-soft);
-            border: 1px solid var(--emerald-border);
+            background: var(--surface);
+            border: 0.5px solid rgba(255, 255, 255, 0.14);
             color: var(--text);
             font-weight: 700;
-            font-size: 15px;
-            min-height: 42px;
+            font-size: 16px;
+            min-height: 40px;
         }
 
         .list-selector-emoji {
@@ -175,46 +179,44 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            letter-spacing: -0.01em;
         }
 
         .list-selector-caret {
-            font-size: 12px;
-            color: var(--emerald-dark);
+            font-size: 11px;
+            color: var(--blue-light);
             flex-shrink: 0;
         }
 
         .profile-toggle {
             display: inline-flex;
-            background: #F1F5F9;
+            background: var(--surface);
             padding: 3px;
             border-radius: 999px;
-            border: 1px solid var(--border);
+            border: 0.5px solid var(--border);
             flex-shrink: 0;
         }
 
         .profile-btn {
-            padding: 6px 11px;
+            padding: 5px 11px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 700;
             color: var(--text-muted);
-            min-height: 32px;
-            transition: all 0.18s ease;
+            min-height: 30px;
+            transition: background-color 0.18s ease, color 0.18s ease;
         }
 
         .profile-btn.active[data-author="Romain"] {
             background: var(--romain-bg);
             color: var(--romain-text);
-            box-shadow: var(--shadow-sm);
         }
 
         .profile-btn.active[data-author="Emilie"] {
             background: var(--emilie-bg);
             color: var(--emilie-text);
-            box-shadow: var(--shadow-sm);
         }
 
-        /* Barre de progression */
         .progress-wrap {
             margin-top: 10px;
         }
@@ -230,21 +232,19 @@
         }
 
         .replay-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 3px 9px;
+            background: var(--blue-soft);
+            color: var(--blue-light);
+            border: 0.5px solid var(--blue-border);
+            padding: 3px 10px;
             border-radius: 999px;
-            background: var(--emerald);
-            color: #FFFFFF;
             font-size: 11px;
             font-weight: 700;
         }
 
         .progress-track {
             width: 100%;
-            height: 7px;
-            background: #E2E8F0;
+            height: 5px;
+            background: #2C2C2E;
             border-radius: 999px;
             overflow: hidden;
         }
@@ -252,13 +252,13 @@
         .progress-fill {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, #10B981, #059669);
+            background: linear-gradient(90deg, #0A84FF, #5AC8FA);
             border-radius: 999px;
             transition: width 0.35s ease;
         }
 
         .progress-fill.complete {
-            background: linear-gradient(90deg, #10B981, #059669, #34D399);
+            background: linear-gradient(90deg, #30D158, #0A84FF, #64D2FF);
             background-size: 200% 100%;
             animation: shimmer 1.8s linear infinite;
         }
@@ -273,7 +273,7 @@
            ========================================================= */
         .app-main {
             flex: 1;
-            padding: 12px 14px calc(var(--tab-height) + var(--addbar-height) + 46px + env(safe-area-inset-bottom));
+            padding: 12px 16px calc(var(--tab-height) + var(--addbar-height) + 46px + env(safe-area-inset-bottom));
         }
 
         .view {
@@ -284,12 +284,12 @@
             display: block;
         }
 
-        /* Filtres par rayon */
+        /* Filtres horizontaux par rayon */
         .chips-row {
             display: flex;
             gap: 8px;
             overflow-x: auto;
-            padding: 2px 2px 10px;
+            padding: 2px 0 12px;
             scrollbar-width: none;
         }
 
@@ -298,39 +298,39 @@
         }
 
         .filter-chip {
-            white-space: nowrap;
-            padding: 7px 12px;
+            flex-shrink: 0;
+            padding: 7px 13px;
             border-radius: 999px;
             background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
+            border: 0.5px solid var(--border);
+            color: var(--text-secondary);
             font-size: 13px;
             font-weight: 600;
-            min-height: 36px;
-            flex-shrink: 0;
+            min-height: 34px;
+            transition: all 0.15s ease;
         }
 
         .filter-chip.active {
-            background: var(--emerald);
-            border-color: var(--emerald);
+            background: var(--blue);
+            border-color: var(--blue);
             color: #FFFFFF;
         }
 
-        /* Groupes de rayons & cartes d'articles */
+        /* Sections de rayons */
         .aisle-section {
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
 
         .aisle-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 12px;
-            font-weight: 800;
+            padding: 0 4px 6px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            color: var(--text-muted);
-            padding: 4px 4px 6px;
         }
 
         .item-list {
@@ -339,42 +339,44 @@
             gap: 8px;
         }
 
+        /* Carte d'article style Rappels iOS Dark */
         .item-card {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             background: var(--surface);
-            border: 1px solid var(--border);
+            border: 0.5px solid var(--border);
             border-radius: var(--radius-md);
-            padding: 10px 10px 10px 12px;
+            padding: 12px 12px 12px 14px;
             box-shadow: var(--shadow-sm);
-            transition: opacity 0.2s ease, transform 0.15s ease;
+            transition: opacity 0.2s ease, background-color 0.2s ease;
         }
 
         .item-card.checked {
-            opacity: 0.65;
-            background: #F8FAFC;
+            opacity: 0.52;
+            background: #141416;
         }
 
         .check-btn {
-            width: 28px;
-            height: 28px;
+            width: 26px;
+            height: 26px;
             border-radius: 999px;
-            border: 2px solid #CBD5E1;
+            border: 1.8px solid #545458;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            background: #FFFFFF;
+            background: transparent;
             color: #FFFFFF;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 900;
-            transition: all 0.15s ease;
+            transition: all 0.16s ease;
         }
 
         .item-card.checked .check-btn {
-            background: var(--emerald);
-            border-color: var(--emerald);
+            background: var(--blue);
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.22);
         }
 
         .item-body {
@@ -383,10 +385,11 @@
         }
 
         .item-name {
-            font-size: 15px;
+            font-size: 16px;
             font-weight: 600;
             color: var(--text);
             word-break: break-word;
+            margin-bottom: 4px;
         }
 
         .item-card.checked .item-name {
@@ -397,33 +400,24 @@
         .item-badges {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
             gap: 5px;
-            margin-top: 4px;
+            align-items: center;
         }
 
         .badge {
             display: inline-flex;
             align-items: center;
             gap: 3px;
-            padding: 2px 7px;
-            border-radius: 999px;
             font-size: 11px;
-            font-weight: 700;
-            line-height: 1.3;
-        }
-
-        .badge-aisle {
-            background: #F1F5F9;
-            color: #334155;
-            border: 1px solid #E2E8F0;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
         }
 
         .badge-aisle-btn {
-            background: #F1F5F9;
-            color: #334155;
-            border: 1px solid #E2E8F0;
-            cursor: pointer;
+            background: #2C2C2E;
+            color: #D1D1D6;
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
         }
 
         .badge-romain {
@@ -437,9 +431,8 @@
         }
 
         .badge-list {
-            background: var(--emerald-soft);
-            color: var(--emerald-dark);
-            border: 1px solid var(--emerald-border);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
         }
 
         .item-actions {
@@ -452,10 +445,10 @@
         .qty-control {
             display: inline-flex;
             align-items: center;
-            background: #F1F5F9;
+            background: var(--surface-elevated);
             border-radius: 999px;
             padding: 2px;
-            border: 1px solid var(--border);
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
         }
 
         .qty-btn {
@@ -467,39 +460,38 @@
             justify-content: center;
             font-size: 16px;
             font-weight: 700;
-            color: var(--text);
-            background: #FFFFFF;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            color: #FFFFFF;
+            background: var(--surface-pressed);
         }
 
         .qty-val {
             min-width: 22px;
             text-align: center;
             font-size: 13px;
-            font-weight: 800;
-            color: var(--text);
+            font-weight: 700;
+            color: #FFFFFF;
         }
 
         .del-btn {
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             border-radius: 999px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: #94A3B8;
-            font-size: 16px;
+            color: var(--text-muted);
+            font-size: 15px;
         }
 
         .del-btn:hover {
-            background: var(--danger-soft);
-            color: var(--danger);
+            background: var(--red-soft);
+            color: var(--red);
         }
 
         /* Section "Dans le panier" repliable */
         .cart-section {
-            margin-top: 18px;
-            border-top: 1px dashed #CBD5E1;
+            margin-top: 20px;
+            border-top: 0.5px solid var(--border);
             padding-top: 12px;
         }
 
@@ -516,40 +508,40 @@
             align-items: center;
             gap: 6px;
             font-size: 13px;
-            font-weight: 800;
+            font-weight: 700;
             color: var(--text-muted);
-            padding: 6px 8px;
-            border-radius: 8px;
+            padding: 6px 4px;
         }
 
         .clear-cart-btn {
             font-size: 12px;
             font-weight: 700;
-            color: var(--danger);
-            background: var(--danger-soft);
-            padding: 6px 10px;
+            color: var(--red);
+            background: var(--red-soft);
+            padding: 6px 12px;
             border-radius: 999px;
         }
 
         /* État vide & suggestions rapides */
         .empty-state {
             background: var(--surface);
-            border: 1.5px dashed #CBD5E1;
+            border: 1px dashed rgba(255, 255, 255, 0.18);
             border-radius: var(--radius-lg);
-            padding: 24px 16px;
+            padding: 28px 16px;
             text-align: center;
             margin-top: 8px;
         }
 
         .empty-emoji {
-            font-size: 38px;
+            font-size: 40px;
             margin-bottom: 8px;
         }
 
         .empty-title {
-            font-size: 16px;
-            font-weight: 800;
+            font-size: 17px;
+            font-weight: 700;
             margin: 0 0 4px;
+            color: var(--text);
         }
 
         .empty-sub {
@@ -566,13 +558,13 @@
         }
 
         .suggestion-chip {
-            padding: 8px 12px;
+            padding: 8px 13px;
             border-radius: 999px;
-            background: var(--emerald-soft);
-            border: 1px solid var(--emerald-border);
-            color: var(--emerald-dark);
+            background: var(--blue-soft);
+            border: 0.5px solid var(--blue-border);
+            color: var(--blue-light);
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 600;
             min-height: 36px;
         }
 
@@ -588,24 +580,24 @@
         .scope-toggle {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            background: #E2E8F0;
+            background: var(--surface);
+            border: 0.5px solid var(--border);
             padding: 3px;
             border-radius: 12px;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
 
         .scope-btn {
             padding: 8px 10px;
             border-radius: 9px;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 600;
             color: var(--text-muted);
         }
 
         .scope-btn.active {
-            background: #FFFFFF;
-            color: var(--text);
-            box-shadow: var(--shadow-sm);
+            background: var(--surface-pressed);
+            color: #FFFFFF;
         }
 
         /* =========================================================
@@ -613,17 +605,17 @@
            ========================================================= */
         .card {
             background: var(--surface);
-            border: 1px solid var(--border);
+            border: 0.5px solid var(--border);
             border-radius: var(--radius-lg);
             padding: 16px;
-            box-shadow: var(--shadow-sm);
             margin-bottom: 12px;
         }
 
         .card h3 {
             margin: 0 0 6px;
-            font-size: 16px;
-            font-weight: 800;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
         }
 
         .card p {
@@ -633,16 +625,22 @@
         }
 
         .share-code-box {
-            background: var(--emerald-soft);
-            border: 1.5px dashed var(--emerald);
+            background: var(--blue-soft);
+            border: 1px dashed var(--blue);
             border-radius: var(--radius-md);
-            padding: 12px;
+            padding: 14px;
             text-align: center;
-            font-size: 20px;
-            font-weight: 900;
-            letter-spacing: 0.12em;
-            color: var(--emerald-dark);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            color: var(--blue-light);
             margin-bottom: 12px;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
         .btn-primary {
@@ -654,10 +652,10 @@
             min-height: 46px;
             padding: 10px 16px;
             border-radius: var(--radius-md);
-            background: var(--emerald);
+            background: var(--blue);
             color: #FFFFFF;
-            font-size: 14px;
-            font-weight: 800;
+            font-size: 15px;
+            font-weight: 700;
         }
 
         .btn-secondary {
@@ -669,29 +667,24 @@
             min-height: 44px;
             padding: 10px 16px;
             border-radius: var(--radius-md);
-            background: #F1F5F9;
-            color: var(--text);
-            border: 1px solid var(--border);
+            background: var(--surface-elevated);
+            color: #FFFFFF;
+            border: 0.5px solid var(--border);
             font-size: 14px;
-            font-weight: 700;
-        }
-
-        .btn-row {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+            font-weight: 600;
         }
 
         .pwa-step {
             display: flex;
             align-items: flex-start;
             gap: 10px;
-            padding: 10px;
+            padding: 10px 12px;
             border-radius: var(--radius-md);
-            background: var(--surface-soft);
-            border: 1px solid var(--border);
+            background: var(--surface-elevated);
+            border: 0.5px solid rgba(255, 255, 255, 0.08);
             margin-bottom: 8px;
             font-size: 13px;
+            color: var(--text-secondary);
         }
 
         .pwa-step:last-child {
@@ -716,14 +709,12 @@
             max-width: 448px;
             z-index: 30;
             padding: 6px 12px 8px;
-            background: linear-gradient(to top, rgba(244, 247, 245, 0.98) 78%, rgba(244, 247, 245, 0));
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.96) 76%, rgba(0, 0, 0, 0));
         }
 
         .preview-row {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 8px;
             min-height: 24px;
             margin-bottom: 5px;
             padding: 0 2px;
@@ -733,9 +724,9 @@
             display: none;
             align-items: center;
             gap: 5px;
-            background: #FFFFFF;
-            border: 1px solid var(--emerald-border);
-            color: var(--emerald-dark);
+            background: var(--surface);
+            border: 0.5px solid var(--blue-border);
+            color: var(--blue-light);
             padding: 3px 10px;
             border-radius: 999px;
             font-size: 11px;
@@ -747,45 +738,14 @@
             display: inline-flex;
         }
 
-        .voice-status-pill {
-            display: none;
-            align-items: center;
-            gap: 6px;
-            background: #FEF2F2;
-            border: 1px solid #FECACA;
-            color: #B91C1C;
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-            margin-left: auto;
-        }
-
-        .voice-status-pill.visible {
-            display: inline-flex;
-        }
-
-        .voice-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 999px;
-            background: #DC2626;
-            animation: blink 1s infinite;
-        }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.25; }
-        }
-
         .add-bar {
             display: flex;
             align-items: center;
             gap: 6px;
-            background: #FFFFFF;
-            border: 1.5px solid var(--border);
-            border-radius: 18px;
-            padding: 6px 6px 6px 10px;
+            background: var(--surface);
+            border: 0.5px solid rgba(255, 255, 255, 0.16);
+            border-radius: 20px;
+            padding: 6px 6px 6px 14px;
             box-shadow: var(--shadow-md);
         }
 
@@ -797,6 +757,7 @@
             padding: 8px 4px;
             font-size: 16px;
             background: transparent !important;
+            color: #FFFFFF !important;
         }
 
         .icon-btn {
@@ -806,71 +767,29 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: #F1F5F9;
-            color: #334155;
+            background: var(--surface-elevated);
+            color: var(--text-secondary);
             font-size: 18px;
             flex-shrink: 0;
-        }
-
-        .mic-btn {
-            position: relative;
-            touch-action: none;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
-            transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
-        }
-
-        .mic-btn.ptt-active {
-            background: #DC2626;
-            color: #FFFFFF;
-            transform: scale(1.12);
-            animation: micPulse 1.1s ease-out infinite;
-        }
-
-        .ptt-hint {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-align: right;
-            margin-top: 4px;
-            padding-right: 4px;
-            transition: opacity 0.2s ease;
-        }
-
-        .ptt-hint.hidden {
-            opacity: 0;
-        }
-
-        .mic-btn.listening {
-            background: #DC2626;
-            color: #FFFFFF;
-            animation: micPulse 1.3s ease-out infinite;
-        }
-
-        @keyframes micPulse {
-            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
-            70% { box-shadow: 0 0 0 11px rgba(220, 38, 38, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
         }
 
         .submit-btn {
             width: 42px;
             height: 42px;
-            border-radius: 12px;
-            background: var(--emerald);
+            border-radius: 13px;
+            background: var(--blue);
             color: #FFFFFF;
             font-size: 24px;
-            font-weight: 700;
+            font-weight: 600;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);
+            box-shadow: 0 4px 14px rgba(10, 132, 255, 0.4);
         }
 
         /* =========================================================
-           BARRE D'ONGLETS INFÉRIEURE
+           BARRE D'ONGLETS INFÉRIEURE TRANSLUCIDE iOS
            ========================================================= */
         .tab-bar {
             position: fixed;
@@ -881,8 +800,10 @@
             max-width: 448px;
             height: calc(var(--tab-height) + env(safe-area-inset-bottom));
             padding-bottom: env(safe-area-inset-bottom);
-            background: #FFFFFF;
-            border-top: 1px solid var(--border);
+            background: rgba(20, 20, 22, 0.86);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-top: 0.5px solid var(--border);
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             z-index: 35;
@@ -895,12 +816,12 @@
             justify-content: center;
             gap: 2px;
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 600;
             color: var(--text-muted);
         }
 
         .tab-btn.active {
-            color: var(--emerald);
+            color: var(--blue);
         }
 
         .tab-icon {
@@ -909,12 +830,14 @@
         }
 
         /* =========================================================
-           BOTTOM SHEETS (TIROIRS COULISSANTS)
+           TIROIRS COULISSANTS (BOTTOM SHEETS)
            ========================================================= */
         .sheet-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.45);
+            background: rgba(0, 0, 0, 0.68);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             z-index: 50;
             display: none;
             align-items: flex-end;
@@ -930,23 +853,24 @@
             max-width: 448px;
             max-height: 85dvh;
             overflow-y: auto;
-            background: #FFFFFF;
+            background: var(--surface);
+            border-top: 0.5px solid rgba(255, 255, 255, 0.14);
             border-radius: 22px 22px 0 0;
-            padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
+            padding: 10px 16px calc(22px + env(safe-area-inset-bottom));
             box-shadow: var(--shadow-lg);
             animation: sheetUp 0.22s ease-out;
         }
 
         @keyframes sheetUp {
-            from { transform: translateY(30px); opacity: 0; }
+            from { transform: translateY(32px); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
 
         .sheet-handle {
-            width: 40px;
-            height: 4px;
+            width: 38px;
+            height: 5px;
             border-radius: 999px;
-            background: #CBD5E1;
+            background: #48484A;
             margin: 0 auto 12px;
         }
 
@@ -958,18 +882,19 @@
         }
 
         .sheet-title {
-            font-size: 17px;
-            font-weight: 800;
+            font-size: 18px;
+            font-weight: 700;
             margin: 0;
+            color: var(--text);
         }
 
         .sheet-close {
-            width: 34px;
-            height: 34px;
+            width: 32px;
+            height: 32px;
             border-radius: 999px;
-            background: #F1F5F9;
-            color: var(--text);
-            font-size: 18px;
+            background: var(--surface-elevated);
+            color: var(--text-secondary);
+            font-size: 15px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -980,27 +905,28 @@
             font-size: 12px;
             font-weight: 700;
             color: var(--text-muted);
-            margin: 12px 0 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin: 14px 0 8px;
         }
 
-        /* Liste des listes dans le tiroir "Mes listes" */
         .lists-container {
             display: flex;
             flex-direction: column;
             gap: 8px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .list-row {
-            background: var(--surface-soft);
-            border: 1.5px solid var(--border);
+            background: var(--surface-elevated);
+            border: 1px solid transparent;
             border-radius: var(--radius-md);
             padding: 10px 12px;
         }
 
         .list-row.active {
-            background: var(--emerald-soft);
-            border-color: var(--emerald);
+            background: var(--blue-soft);
+            border-color: var(--blue);
         }
 
         .list-row-top {
@@ -1015,7 +941,7 @@
             text-align: left;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
         }
 
         .list-row-title {
@@ -1030,36 +956,34 @@
         .list-row-count {
             font-size: 12px;
             color: var(--text-muted);
-            font-weight: 600;
         }
 
         .mini-progress {
             width: 100%;
-            height: 5px;
+            height: 4px;
             border-radius: 999px;
-            background: #E2E8F0;
+            background: #3A3A3C;
             overflow: hidden;
             margin-top: 8px;
         }
 
         .mini-progress-fill {
             height: 100%;
-            background: var(--emerald);
+            background: var(--blue);
             border-radius: 999px;
         }
 
         .list-row-actions {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
         }
 
         .small-icon-btn {
             width: 32px;
             height: 32px;
             border-radius: 8px;
-            background: #FFFFFF;
-            border: 1px solid var(--border);
+            background: var(--surface-pressed);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -1073,10 +997,10 @@
             gap: 8px;
             margin-top: 8px;
             padding-top: 8px;
-            border-top: 1px dashed #CBD5E1;
+            border-top: 0.5px dashed rgba(255, 255, 255, 0.2);
             font-size: 12px;
             font-weight: 700;
-            color: var(--danger);
+            color: var(--red);
         }
 
         .confirm-btns {
@@ -1085,18 +1009,18 @@
         }
 
         .confirm-yes {
-            background: var(--danger);
+            background: var(--red);
             color: #FFFFFF;
-            padding: 5px 10px;
+            padding: 5px 11px;
             border-radius: 8px;
             font-size: 12px;
             font-weight: 700;
         }
 
         .confirm-no {
-            background: #E2E8F0;
-            color: var(--text);
-            padding: 5px 10px;
+            background: var(--surface-pressed);
+            color: #FFFFFF;
+            padding: 5px 11px;
             border-radius: 8px;
             font-size: 12px;
             font-weight: 700;
@@ -1113,7 +1037,7 @@
             width: 38px;
             height: 38px;
             border-radius: 10px;
-            background: #F1F5F9;
+            background: var(--surface-elevated);
             border: 1.5px solid transparent;
             font-size: 20px;
             display: inline-flex;
@@ -1122,24 +1046,23 @@
         }
 
         .emoji-opt.active {
-            background: var(--emerald-soft);
-            border-color: var(--emerald);
+            background: var(--blue-soft);
+            border-color: var(--blue);
         }
 
         .template-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 10px;
+            gap: 8px;
         }
 
         .template-btn {
-            padding: 7px 11px;
+            padding: 8px 12px;
             border-radius: 999px;
-            background: #F1F5F9;
-            border: 1px solid var(--border);
-            font-size: 12px;
-            font-weight: 700;
+            background: var(--surface-elevated);
+            border: 0.5px solid var(--border);
+            font-size: 13px;
+            font-weight: 600;
             color: var(--text);
         }
 
@@ -1150,39 +1073,23 @@
         }
 
         .category-opt {
-            padding: 11px 10px;
+            padding: 12px 10px;
             border-radius: var(--radius-md);
-            background: var(--surface-soft);
-            border: 1.5px solid var(--border);
+            background: var(--surface-elevated);
+            border: 1.5px solid transparent;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 600;
             text-align: left;
             display: flex;
             align-items: center;
             gap: 6px;
+            color: var(--text);
         }
 
         .category-opt.active {
-            background: var(--emerald-soft);
-            border-color: var(--emerald);
-            color: var(--emerald-dark);
-        }
-
-        .voice-reason-box {
-            background: #FFFBEB;
-            border: 1px solid #FDE68A;
-            color: #92400E;
-            padding: 10px 12px;
-            border-radius: var(--radius-md);
-            font-size: 13px;
-            margin-bottom: 10px;
-        }
-
-        .voice-textarea {
-            width: 100%;
-            min-height: 92px;
-            padding: 12px;
-            resize: vertical;
+            background: var(--blue-soft);
+            border-color: var(--blue);
+            color: var(--blue-light);
         }
 
         /* =========================================================
@@ -1212,20 +1119,16 @@
         }
 
         @keyframes confettiFall {
-            0% {
-                transform: translateY(0) rotate(0deg);
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(108vh) rotate(720deg);
-                opacity: 0.15;
-            }
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(108vh) rotate(720deg); opacity: 0.15; }
         }
 
         .victory-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.5);
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
             z-index: 95;
             display: none;
             align-items: center;
@@ -1239,8 +1142,9 @@
 
         .victory-card {
             width: 100%;
-            max-width: 360px;
-            background: #FFFFFF;
+            max-width: 350px;
+            background: var(--surface);
+            border: 0.5px solid rgba(255, 255, 255, 0.14);
             border-radius: 24px;
             padding: 24px 20px;
             text-align: center;
@@ -1261,7 +1165,7 @@
 
         .victory-title {
             font-size: 22px;
-            font-weight: 900;
+            font-weight: 800;
             margin: 0 0 6px;
             color: var(--text);
         }
@@ -1280,42 +1184,25 @@
             left: 50%;
             transform: translateX(-50%) translateY(16px);
             bottom: calc(var(--tab-height) + var(--addbar-height) + 46px + env(safe-area-inset-bottom));
-            background: #0F172A;
+            background: var(--surface-elevated);
+            border: 0.5px solid rgba(255, 255, 255, 0.16);
             color: #FFFFFF;
             padding: 10px 16px;
             border-radius: 999px;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 600;
             z-index: 100;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.2s ease, transform 0.2s ease;
             max-width: 92%;
             text-align: center;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
+            box-shadow: var(--shadow-md);
         }
 
         .toast.show {
             opacity: 1;
             transform: translateX(-50%) translateY(0);
-        }
-
-        .toast.interactive {
-            pointer-events: auto;
-        }
-
-        .toast-action {
-            background: var(--emerald);
-            color: #FFFFFF;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
         }
     </style>
 </head>
@@ -1373,7 +1260,7 @@
                     <p>Envoyez ce code ou le lien à Romain ou Emilie pour retrouver la liste.</p>
                     <div class="share-code-box" id="shareCodeBox">COURSE</div>
                     <div class="btn-row">
-                        <button type="button" class="btn-primary" id="shareNativeBtn">Partager la liste 📤</button>
+                        <button type="button" class="btn-primary" id="shareNativeBtn">Partager la liste</button>
                         <button type="button" class="btn-secondary" id="copyCodeBtn">Copier le code</button>
                     </div>
                 </div>
@@ -1391,7 +1278,7 @@
                     </div>
                     <div class="pwa-step">
                         <span class="pwa-step-icon">🎤</span>
-                        <div><strong>Astuce micro sur iPhone :</strong> pour éviter la demande d'autorisation à chaque ouverture, allez dans <strong>Réglages → Apps → Safari → Microphone → Autoriser</strong> (ou utilisez la touche 🎤 du clavier iPhone dans le champ texte).</div>
+                        <div><strong>Astuce dictée :</strong> touchez le champ d'ajout puis utilisez la touche <strong>🎤 du clavier</strong> de votre téléphone.</div>
                     </div>
                 </div>
             </section>
@@ -1401,15 +1288,12 @@
         <div class="quick-add-wrapper" id="quickAddWrapper">
             <div class="preview-row">
                 <span class="preview-pill" id="previewPill"></span>
-                <span class="voice-status-pill" id="voiceStatusPill"><span class="voice-dot"></span>Parlez maintenant… relâchez pour ajouter</span>
             </div>
             <form class="add-bar" id="addForm">
                 <input type="text" id="itemInput" class="add-input" placeholder="Ajouter un produit..." autocomplete="off">
                 <button type="button" class="icon-btn" id="optionsBtn" aria-label="Options d'ajout" title="Options">⚙️</button>
-                <button type="button" class="icon-btn mic-btn" id="mic-btn" aria-label="Maintenir pour parler (Push-to-Talk)" aria-pressed="false" title="Maintenez pour parler">🎤</button>
                 <button type="submit" class="submit-btn" aria-label="Ajouter">+</button>
             </form>
-            <div class="ptt-hint" id="pttHint">Maintenez 🎤 pour parler, relâchez pour ajouter</div>
         </div>
 
         <!-- Barre d'onglets inférieure -->
@@ -1443,7 +1327,7 @@
             <div class="emoji-picker" id="newListEmojiPicker"></div>
             <div style="display: flex; gap: 8px;">
                 <input type="text" id="newListNameInput" placeholder="Ex : Barbecue samedi..." style="flex: 1; padding: 10px 12px;">
-                <button type="button" id="createListBtn" class="btn-primary" style="width: auto; padding: 0 16px;">Créer</button>
+                <button type="button" id="createListBtn" class="btn-primary" style="width: auto; padding: 0 18px;">Créer</button>
             </div>
 
             <div class="field-label">Modèles rapides</div>
@@ -1487,30 +1371,7 @@
         </div>
     </div>
 
-    <!-- Tiroir : Dictée vocale (repli intelligent) -->
-    <div class="sheet-overlay" id="voiceFallbackSheet">
-        <div class="sheet" role="dialog" aria-modal="true" aria-label="Dictée vocale">
-            <div class="sheet-handle"></div>
-            <div class="sheet-header">
-                <h2 class="sheet-title">🎤 Dictée vocale</h2>
-                <button type="button" class="sheet-close" data-close="voiceFallbackSheet">✕</button>
-            </div>
-            <div class="voice-reason-box" id="voiceFallbackReason"></div>
-            <p style="font-size:12px; color:#64748B; margin:0 0 8px;">💡 <strong>Astuce iPhone :</strong> la touche <strong>🎤 du clavier iOS</strong> directement dans le champ ci-dessous fonctionne toujours d'affilée sans bug WebKit. Pour autoriser le micro durablement : <strong>Réglages → Apps → Safari → Microphone → Autoriser</strong>.</p>
-            <label class="field-label" for="voiceFallbackInput">Utilisez le micro 🎤 de votre clavier mobile puis validez :</label>
-            <textarea id="voiceFallbackInput" class="voice-textarea" placeholder="Ex : deux tomates, du lait et du pain"></textarea>
-            <div class="template-row" style="margin-bottom: 12px;">
-                <button type="button" class="template-btn voice-example" data-text="deux tomates, du lait et du pain">Ex: tomates, lait, pain</button>
-                <button type="button" class="template-btn voice-example" data-text="trois bananes; beurre; jus d'orange">Ex: bananes, beurre, jus</button>
-            </div>
-            <div class="btn-row">
-                <button type="button" class="btn-primary" id="voiceParseAddBtn">Analyser et ajouter</button>
-                <button type="button" class="btn-secondary" id="voiceRetryBtn">Réessayer le micro</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Couche confettis pur CSS (non-bloquante) -->
+    <!-- Couche confettis pur CSS -->
     <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
 
     <!-- Modale de victoire -->
@@ -1526,153 +1387,48 @@
         </div>
     </div>
 
-    <!-- Notification toast -->
+    <!-- Notification Toast -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             'use strict';
 
-            var STORAGE_KEY = 'nos_courses_pwa_v2';
+            /* =========================================================
+               CONSTANTES & DICTIONNAIRE D'AUTO-CATÉGORISATION
+               ========================================================= */
+            var STORAGE_KEY = 'nos_courses_state_v3';
 
             var CATEGORIES = [
-                { id: 'fruits', label: 'Fruits & Légumes', emoji: '🥦' },
-                { id: 'frais', label: 'Frais', emoji: '🧀' },
+                { id: 'fruits', label: 'Fruits & Légumes', emoji: '🥕' },
+                { id: 'frais', label: 'Frais', emoji: '🥛' },
                 { id: 'epicerie', label: 'Épicerie', emoji: '🍝' },
                 { id: 'boissons', label: 'Boissons', emoji: '🥤' },
                 { id: 'hygiene', label: 'Hygiène & Entretien', emoji: '🧼' },
                 { id: 'autre', label: 'Autre', emoji: '📦' }
             ];
 
-            var EMOJIS = ['🛒', '🥐', '🥂', '💊', '🏕️', '🥦', '🍕', '🎉', '🏠', '🐾'];
-            var SUGGESTIONS = ['Lait', 'Pain', 'Œufs', 'Tomates', 'Pommes', 'Pâtes'];
-
-            var TEMPLATES = {
-                apero: {
-                    name: 'Apéro',
-                    emoji: '🥂',
-                    items: ['Chips', 'Olives', 'Saucisson', 'Houmous', 'Bières', 'Jus d’orange']
-                },
-                pharmacie: {
-                    name: 'Pharmacie',
-                    emoji: '💊',
-                    items: ['Paracétamol', 'Pansements', 'Sérum physiologique', 'Vitamines']
-                },
-                weekend: {
-                    name: 'Weekend',
-                    emoji: '🏕️',
-                    items: ['Pain', 'Fromage', 'Jambon', 'Eau', 'Café', 'Bananes']
-                }
-            };
-
-            function showToast(msg, actionLabel, actionCb, duration) {
-                var el = document.getElementById('toast');
-                if (!el) return;
-                el.innerHTML = '';
-                var span = document.createElement('span');
-                span.textContent = msg;
-                el.appendChild(span);
-                if (actionLabel && typeof actionCb === 'function') {
-                    var btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'toast-action';
-                    btn.textContent = actionLabel;
-                    btn.addEventListener('click', function () {
-                        el.classList.remove('show', 'interactive');
-                        actionCb();
-                    });
-                    el.appendChild(btn);
-                    el.classList.add('interactive');
-                } else {
-                    el.classList.remove('interactive');
-                }
-                el.classList.add('show');
-                if (toastTimer) clearTimeout(toastTimer);
-                toastTimer = setTimeout(function () {
-                    el.classList.remove('show', 'interactive');
-                }, duration || 2400);
-            }
-
             var KEYWORDS = {
                 fruits: ['pomme', 'banane', 'orange', 'tomate', 'carotte', 'salade', 'courgette', 'oignon', 'ail', 'pomme de terre', 'patate', 'poivron', 'concombre', 'fraise', 'citron', 'avocat', 'brocoli', 'champignon', 'raisin', 'poire', 'peche', 'melon', 'pasteque', 'persil', 'basilic', 'herbe', 'fruit', 'legume', 'epinard'],
                 frais: ['lait', 'beurre', 'oeuf', 'fromage', 'yaourt', 'creme', 'jambon', 'poulet', 'steak', 'viande', 'poisson', 'saumon', 'thon', 'lardons', 'saucisse', 'saucisson', 'charcuterie', 'margarine', 'emmental', 'comte', 'mozzarella', 'parmesan', 'gruyere', 'houmous'],
                 epicerie: ['pate', 'riz', 'farine', 'sucre', 'sel', 'poivre', 'huile', 'vinaigre', 'sauce', 'pain', 'baguette', 'brioche', 'cereale', 'biscuit', 'chocolat', 'confiture', 'miel', 'cafe', 'the', 'conserve', 'chips', 'olive', 'biscotte', 'croissant', 'epice', 'moutarde', 'mayonnaise', 'ketchup', 'gateau'],
                 boissons: ['eau', 'jus', 'soda', 'coca', 'biere', 'vin', 'cidre', 'sirop', 'limonade', 'the glace', 'kombucha', 'champagne', 'perrier', 'badoit'],
-                hygiene: ['savon', 'shampoing', 'gel douche', 'dentifrice', 'brosse a dent', 'papier toilette', 'sopalin', 'essuie tout', 'lessive', 'liquide vaisselle', 'eponge', 'javel', 'nettoyant', 'mouchoir', 'deodorant', 'coton', 'rasoir', 'sac poubelle', 'paracetamol', 'pansement', 'serum', 'vitamine', 'medicament']
+                hygiene: ['savon', 'shampoing', 'gel douche', 'dentifrice', 'brosse', 'lessive', 'liquide vaisselle', 'eponge', 'papier toilette', 'sopalin', 'mouchoir', 'deodorant', 'coton', 'javel', 'sac poubelle', 'creme hydratante']
             };
 
-            var NUMBER_WORDS = {
-                'un': 1, 'une': 1, 'deux': 2, 'trois': 3, 'quatre': 4, 'cinq': 5,
-                'six': 6, 'sept': 7, 'huit': 8, 'neuf': 9, 'dix': 10, 'onze': 11, 'douze': 12
+            var EMOJIS = ['🛒', '🥖', '🥂', '💊', '🏕️', '🎉', '🏠', '🍎', '🍕', '🧼'];
+            var SUGGESTIONS = ['Lait', 'Pain', 'Œufs', 'Pommes', 'Pâtes', 'Tomates'];
+
+            var TEMPLATES = {
+                apero: { name: 'Apéro', emoji: '🥂', items: ['Chips', 'Olives', 'Houmous', 'Saucisson', 'Bière', 'Jus d’orange'] },
+                pharmacie: { name: 'Pharmacie', emoji: '💊', items: ['Doliprane', 'Pansements', 'Mouchoirs', 'Gel hydroalcoolique'] },
+                weekend: { name: 'Weekend', emoji: '🏕️', items: ['Pain', 'Café', 'Beurre', 'Confiture', 'Eau', 'Fromage'] }
             };
 
-            var memoryStorage = null;
-            var toastTimer = null;
-            var editingCategoryItemId = null;
-            var renamingListId = null;
-            var deletingListId = null;
-            var newListEmoji = '🛒';
-            var optionQty = 1;
-            var optionCategory = 'auto';
-            var lastVictoryKey = '';
-
-            // Stockage sécurisé avec repli mémoire
-            function loadState() {
-                try {
-                    var raw = window.localStorage.getItem(STORAGE_KEY);
-                    if (raw) {
-                        var parsed = JSON.parse(raw);
-                        if (parsed && Array.isArray(parsed.lists) && parsed.lists.length > 0) {
-                            return parsed;
-                        }
-                    }
-                } catch (err) {
-                    if (memoryStorage) return memoryStorage;
-                }
-                return {
-                    author: 'Romain',
-                    tab: 'list',
-                    activeListId: 'list_semaine',
-                    filterCategory: 'all',
-                    searchScope: 'active',
-                    cartExpanded: true,
-                    customCategories: {},
-                    lists: [
-                        {
-                            id: 'list_semaine',
-                            name: 'Courses semaine',
-                            emoji: '🛒',
-                            code: 'SEMAIN',
-                            items: [
-                                { id: uid(), name: 'Tomates', qty: 4, category: 'fruits', author: 'Romain', checked: false },
-                                { id: uid(), name: 'Lait', qty: 2, category: 'frais', author: 'Emilie', checked: false },
-                                { id: uid(), name: 'Pâtes', qty: 1, category: 'epicerie', author: 'Romain', checked: false }
-                            ]
-                        },
-                        {
-                            id: 'list_petitdej',
-                            name: 'Petit-déjeuner',
-                            emoji: '🥐',
-                            code: 'MATIN1',
-                            items: [
-                                { id: uid(), name: 'Croissants', qty: 4, category: 'epicerie', author: 'Emilie', checked: false },
-                                { id: uid(), name: 'Jus d’orange', qty: 1, category: 'boissons', author: 'Romain', checked: false }
-                            ]
-                        }
-                    ]
-                };
-            }
-
-            var state = loadState();
-
-            function saveState() {
-                memoryStorage = state;
-                try {
-                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                } catch (err) {
-                    // Repli mémoire déjà appliqué
-                }
-            }
+            /* =========================================================
+               ÉTAT & PERSISTANCE (localStorage avec fallback mémoire)
+               ========================================================= */
+            var memoryState = null;
 
             function uid() {
                 return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
@@ -1687,15 +1443,99 @@
                 return out;
             }
 
-            function normalizeText(str) {
-                var s = String(str || '').toLowerCase().trim();
+            function createDefaultState() {
+                var id1 = uid();
+                var id2 = uid();
+                return {
+                    author: 'Romain',
+                    tab: 'list',
+                    filterCategory: 'all',
+                    cartExpanded: true,
+                    searchScope: 'active',
+                    activeListId: id1,
+                    customCategories: {},
+                    lists: [
+                        {
+                            id: id1,
+                            name: 'Courses semaine',
+                            emoji: '🛒',
+                            code: generateCode(),
+                            items: [
+                                { id: uid(), name: 'Tomates', qty: 4, category: 'fruits', author: 'Romain', checked: false },
+                                { id: uid(), name: 'Lait', qty: 2, category: 'frais', author: 'Emilie', checked: false },
+                                { id: uid(), name: 'Pâtes', qty: 1, category: 'epicerie', author: 'Romain', checked: true }
+                            ]
+                        },
+                        {
+                            id: id2,
+                            name: 'Petit-déjeuner',
+                            emoji: '🥖',
+                            code: generateCode(),
+                            items: [
+                                { id: uid(), name: 'Croissants', qty: 2, category: 'epicerie', author: 'Emilie', checked: false },
+                                { id: uid(), name: 'Jus d’orange', qty: 1, category: 'boissons', author: 'Romain', checked: false }
+                            ]
+                        }
+                    ]
+                };
+            }
+
+            function loadState() {
                 try {
-                    s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-                } catch (err) {
-                    // Navigateurs anciens
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        if (parsed && Array.isArray(parsed.lists) && parsed.lists.length > 0) {
+                            return parsed;
+                        }
+                    }
+                } catch (e) {
+                    // Ignorer si localStorage est indisponible
                 }
-                s = s.replace(/[’']/g, ' ').replace(/\s+/g, ' ');
-                return s;
+                return memoryState || createDefaultState();
+            }
+
+            var state = loadState();
+            var optionQty = 1;
+            var optionCategory = 'auto';
+            var newListEmoji = '🛒';
+            var renamingListId = null;
+            var deletingListId = null;
+            var editingCategoryItemId = null;
+            var lastVictoryKey = '';
+            var toastTimer = null;
+
+            function saveState() {
+                memoryState = state;
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    // Fallback mémoire uniquement
+                }
+            }
+
+            /* =========================================================
+               UTILITAIRES
+               ========================================================= */
+            function showToast(msg) {
+                var el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    el.classList.remove('show');
+                }, 2200);
+            }
+
+            function normalizeText(str) {
+                return String(str || '')
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[’']/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
             }
 
             function singularize(word) {
@@ -1763,6 +1603,9 @@
                     .replace(/'/g, '&#39;');
             }
 
+            /* =========================================================
+               ACTIONS MÉTIER
+               ========================================================= */
             function updatePreview(rawText) {
                 var pill = document.getElementById('previewPill');
                 if (!pill) return;
@@ -1778,43 +1621,7 @@
                 pill.classList.add('visible');
             }
 
-            function parseSpokenItems(text) {
-                var cleaned = String(text || '')
-                    .replace(/\b(ajoute|ajouter|mets|mettre|il faut|prends|prendre)\b/gi, ' ')
-                    .replace(/\s+/g, ' ')
-                    .trim();
-                if (!cleaned) return [];
-
-                var parts = cleaned.split(/\s*(?:;|,|\bet\b|\bpuis\b|\bensuite\b)\s*/i);
-                var results = [];
-
-                for (var i = 0; i < parts.length; i++) {
-                    var part = parts[i].trim();
-                    if (!part) continue;
-
-                    var qty = 1;
-                    var numMatch = part.match(/^(\d+)\s+(.+)$/);
-                    if (numMatch) {
-                        qty = Math.max(1, parseInt(numMatch[1], 10) || 1);
-                        part = numMatch[2].trim();
-                    } else {
-                        var words = part.split(/\s+/);
-                        var firstNorm = normalizeText(words[0]);
-                        if (words.length > 1 && NUMBER_WORDS[firstNorm]) {
-                            qty = NUMBER_WORDS[firstNorm];
-                            part = words.slice(1).join(' ').trim();
-                        }
-                    }
-
-                    part = part.replace(/^(?:du|de la|des|de l['’]|d['’]|un|une|le|la|les)\s+/i, '').trim();
-                    if (!part) continue;
-                    part = part.charAt(0).toUpperCase() + part.slice(1);
-                    results.push({ name: part, qty: qty });
-                }
-                return results;
-            }
-
-            function addItem(rawName, explicitQty, silent) {
+            function addItem(rawName, explicitQty) {
                 var name = String(rawName || '').trim();
                 if (!name) return false;
                 name = name.charAt(0).toUpperCase() + name.slice(1);
@@ -1843,25 +1650,8 @@
                 lastVictoryKey = '';
                 saveState();
                 render();
-                if (!silent) showToast('Ajouté : ' + (qty > 1 ? qty + ' × ' : '') + name);
+                showToast('Ajouté : ' + (qty > 1 ? qty + ' × ' : '') + name);
                 return true;
-            }
-
-            function addSpokenItems(transcript) {
-                var parsed = parseSpokenItems(transcript);
-                if (parsed.length === 0) {
-                    showToast('Aucun produit reconnu');
-                    return;
-                }
-                for (var i = 0; i < parsed.length; i++) {
-                    addItem(parsed[i].name, parsed[i].qty, true);
-                }
-                var inp = document.getElementById('itemInput');
-                if (inp) inp.value = '';
-                updatePreview('');
-                showToast(parsed.length === 1
-                    ? 'Ajouté : ' + (parsed[0].qty > 1 ? parsed[0].qty + ' × ' : '') + parsed[0].name
-                    : parsed.length + ' produits ajoutés !');
             }
 
             function clearCheckedItems() {
@@ -1877,6 +1667,9 @@
                 }
             }
 
+            /* =========================================================
+               RENDU INTERFACE
+               ========================================================= */
             function buildItemCardHtml(item, listObj, showListBadge) {
                 var cat = getCategoryObj(item.category);
                 var authorCls = item.author === 'Emilie' ? 'badge-emilie' : 'badge-romain';
@@ -1949,13 +1742,11 @@
                 document.getElementById('shareListName').textContent = activeList.name;
                 document.getElementById('shareCodeBox').textContent = activeList.code || 'COURSE';
 
-                // Profil actif
                 var profileBtns = document.querySelectorAll('.profile-btn');
                 for (var p = 0; p < profileBtns.length; p++) {
                     profileBtns[p].classList.toggle('active', profileBtns[p].getAttribute('data-author') === state.author);
                 }
 
-                // Onglets & barre d'ajout rapide
                 var tabBtns = document.querySelectorAll('.tab-btn');
                 for (var t = 0; t < tabBtns.length; t++) {
                     tabBtns[t].classList.toggle('active', tabBtns[t].getAttribute('data-tab') === state.tab);
@@ -1967,7 +1758,6 @@
                 var quickAdd = document.getElementById('quickAddWrapper');
                 if (quickAdd) quickAdd.style.display = state.tab === 'list' ? 'block' : 'none';
 
-                // Progression
                 var total = activeList.items.length;
                 var done = activeList.items.filter(function (it) { return it.checked; }).length;
                 var pct = total > 0 ? Math.round((done / total) * 100) : 0;
@@ -1978,7 +1768,6 @@
                 fill.classList.toggle('complete', isComplete);
                 document.getElementById('replayVictoryBtn').style.display = isComplete ? 'inline-flex' : 'none';
 
-                // Filtres par rayon
                 var filtersHtml = '<button type="button" class="filter-chip' + (state.filterCategory === 'all' ? ' active' : '') + '" data-filter="all">Tout</button>';
                 for (var c = 0; c < CATEGORIES.length; c++) {
                     var cat = CATEGORIES[c];
@@ -1986,7 +1775,6 @@
                 }
                 document.getElementById('categoryFilters').innerHTML = filtersHtml;
 
-                // Articles à acheter et dans le panier
                 var filtered = activeList.items.filter(function (it) {
                     return state.filterCategory === 'all' || it.category === state.filterCategory;
                 });
@@ -2048,6 +1836,9 @@
                 if (state.tab === 'search') renderSearch();
             }
 
+            /* =========================================================
+               TIROIRS (SHEETS) & VICTOIRE
+               ========================================================= */
             function openSheet(id) {
                 var el = document.getElementById(id);
                 if (el) el.classList.add('open');
@@ -2075,7 +1866,7 @@
                         html +=
                             '<div style="display:flex; gap:6px; align-items:center;">' +
                                 '<input type="text" class="rename-input" value="' + escapeHtml(l.name) + '" style="flex:1; padding:8px 10px;">' +
-                                '<button type="button" class="confirm-yes" style="background:var(--emerald);" data-list-action="save-rename">OK</button>' +
+                                '<button type="button" class="confirm-yes" style="background:var(--blue);" data-list-action="save-rename">OK</button>' +
                                 '<button type="button" class="confirm-no" data-list-action="cancel-rename">✕</button>' +
                             '</div>';
                     } else {
@@ -2119,7 +1910,6 @@
             }
 
             function openListsSheet() {
-                stopVoiceRecording({ abort: true });
                 renamingListId = null;
                 deletingListId = null;
                 renderListsSheet();
@@ -2127,7 +1917,6 @@
             }
 
             function openOptionsSheet() {
-                stopVoiceRecording({ abort: true });
                 document.getElementById('optQtyVal').textContent = optionQty;
                 var grid = document.getElementById('optCategoryGrid');
                 var html = '<button type="button" class="category-opt' + (optionCategory === 'auto' ? ' active' : '') + '" data-opt-cat="auto">✨ Auto</button>';
@@ -2140,7 +1929,6 @@
             }
 
             function openCategorySheet(itemId) {
-                stopVoiceRecording({ abort: true });
                 var found = findItemAndList(itemId, null);
                 if (!found) return;
                 editingCategoryItemId = itemId;
@@ -2152,22 +1940,12 @@
                 openSheet('categorySheet');
             }
 
-            function openVoiceFallback(reason) {
-                var box = document.getElementById('voiceFallbackReason');
-                if (box) box.textContent = reason || 'Utilisez le micro 🎤 de votre clavier mobile pour dicter vos articles.';
-                openSheet('voiceFallbackSheet');
-                setTimeout(function () {
-                    var ta = document.getElementById('voiceFallbackInput');
-                    if (ta) ta.focus();
-                }, 200);
-            }
-
             function launchConfetti() {
                 var layer = document.getElementById('confettiLayer');
                 if (!layer) return;
                 layer.innerHTML = '';
                 layer.classList.add('active');
-                var colors = ['#059669', '#10B981', '#F59E0B', '#EC4899', '#3B82F6', '#8B5CF6'];
+                var colors = ['#0A84FF', '#30D158', '#FF9F0A', '#FF375F', '#64D2FF', '#BF5AF2'];
                 for (var i = 0; i < 48; i++) {
                     var piece = document.createElement('div');
                     piece.className = 'confetti-piece';
@@ -2208,290 +1986,10 @@
             }
 
             /* =========================================================
-               RECONNAISSANCE VOCALE PUSH-TO-TALK (INSTANCE UNIQUE IOS)
-               ========================================================= */
-            var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-            var sharedRecognition = null;
-            var recRunning = false;
-            var isListening = false;
-            var isPttPressed = false;
-            var pttStartTime = 0;
-            var voiceSessionId = 0;
-            var voiceFinalHandled = false;
-            var voiceLastTranscript = '';
-            var voiceGraceTimer = null;
-            var voiceEndFallbackTimer = null;
-            var voiceMaxTimer = null;
-            var voiceWatchdogTimer = null;
-            var lastVoiceEndAt = 0;
-
-            function getSharedRecognition() {
-                if (!SpeechRecognitionCtor) return null;
-                if (sharedRecognition) return sharedRecognition;
-                var rec = new SpeechRecognitionCtor();
-                rec.lang = 'fr-FR';
-                rec.continuous = false;
-                rec.interimResults = true;
-                rec.maxAlternatives = 1;
-
-                rec.onstart = function () {
-                    recRunning = true;
-                    var sessionId = voiceSessionId;
-                    if (voiceWatchdogTimer) { clearTimeout(voiceWatchdogTimer); voiceWatchdogTimer = null; }
-                    if (voiceMaxTimer) clearTimeout(voiceMaxTimer);
-                    voiceMaxTimer = setTimeout(function () {
-                        if (sessionId !== voiceSessionId) return;
-                        commitVoiceAndStop(voiceLastTranscript, sessionId);
-                    }, 15000);
-                };
-
-                rec.onresult = function (event) {
-                    if (voiceFinalHandled) return;
-                    var sessionId = voiceSessionId;
-                    var interim = '';
-                    var builtFinal = '';
-                    for (var i = 0; i < event.results.length; i++) {
-                        var chunk = event.results[i][0].transcript;
-                        if (event.results[i].isFinal) builtFinal += chunk + ' ';
-                        else interim += chunk;
-                    }
-                    var combined = (builtFinal + interim).trim();
-                    if (combined) {
-                        voiceLastTranscript = combined;
-                        var input = document.getElementById('itemInput');
-                        if (input) {
-                            input.value = combined;
-                            updatePreview(combined);
-                        }
-                    }
-
-                    // Si l'utilisateur a déjà relâché et que le résultat final arrive, ajouter immédiatement
-                    if (!isPttPressed && builtFinal.trim()) {
-                        commitVoiceAndStop(builtFinal.trim(), sessionId);
-                    }
-                };
-
-                rec.onerror = function (event) {
-                    var code = event && event.error ? event.error : '';
-                    isPttPressed = false;
-                    clearVoiceTimers();
-                    recRunning = false;
-                    lastVoiceEndAt = Date.now();
-                    setListeningUI(false);
-                    if (code === 'not-allowed' || code === 'service-not-allowed') {
-                        openVoiceFallback('Autorisation micro refusée ou bloquée par un aperçu intégré.');
-                    } else if (code === 'audio-capture') {
-                        openVoiceFallback('Aucun microphone détecté sur cet appareil.');
-                    } else if (code === 'network') {
-                        openVoiceFallback('Erreur réseau : vérifiez votre connexion internet.');
-                    } else if (code === 'no-speech') {
-                        showToast(
-                            'Aucun mot détecté — maintenez un peu plus longtemps',
-                            'Dictée',
-                            function () { openVoiceFallback('Utilisez le micro 🎤 de votre clavier mobile ci-dessous.'); },
-                            4200
-                        );
-                    }
-                };
-
-                rec.onend = function () {
-                    var captured = voiceLastTranscript.trim();
-                    var already = voiceFinalHandled;
-                    var wasTooShort = (Date.now() - pttStartTime) < 350;
-                    isPttPressed = false;
-                    voiceFinalHandled = true;
-                    voiceLastTranscript = '';
-                    clearVoiceTimers();
-                    recRunning = false;
-                    lastVoiceEndAt = Date.now();
-                    setListeningUI(false);
-                    if (captured && !already) {
-                        addSpokenItems(captured);
-                    } else if (!captured && !already && !wasTooShort) {
-                        showToast(
-                            'Micro silencieux sur iPhone ? Essayez la dictée clavier',
-                            'Dictée',
-                            function () { openVoiceFallback('iOS Safari bloque parfois le micro web après la 1re utilisation. Utilisez la touche 🎤 du clavier ci-dessous.'); },
-                            4500
-                        );
-                    }
-                };
-
-                sharedRecognition = rec;
-                return rec;
-            }
-
-            function setListeningUI(active) {
-                isListening = active;
-                var micBtn = document.getElementById('mic-btn');
-                var pill = document.getElementById('voiceStatusPill');
-                var hint = document.getElementById('pttHint');
-                if (micBtn) {
-                    micBtn.classList.toggle('ptt-active', active);
-                    micBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-                }
-                if (pill) pill.classList.toggle('visible', active);
-                if (hint) hint.classList.toggle('hidden', active);
-            }
-
-            function clearVoiceTimers() {
-                if (voiceGraceTimer) { clearTimeout(voiceGraceTimer); voiceGraceTimer = null; }
-                if (voiceEndFallbackTimer) { clearTimeout(voiceEndFallbackTimer); voiceEndFallbackTimer = null; }
-                if (voiceMaxTimer) { clearTimeout(voiceMaxTimer); voiceMaxTimer = null; }
-                if (voiceWatchdogTimer) { clearTimeout(voiceWatchdogTimer); voiceWatchdogTimer = null; }
-            }
-
-            function stopVoiceRecording(options) {
-                var userCancelled = Boolean(options && options.userCancelled);
-                var hadTranscript = Boolean(voiceLastTranscript && voiceLastTranscript.trim());
-                isPttPressed = false;
-                clearVoiceTimers();
-                setListeningUI(false);
-
-                var rec = sharedRecognition;
-                if (!rec || !recRunning) return;
-
-                if (userCancelled && !hadTranscript) {
-                    voiceFinalHandled = true;
-                    voiceLastTranscript = '';
-                }
-
-                // Ne jamais appeler abort() sur iOS Safari : stop() libère proprement le démon audio
-                var stoppingSession = voiceSessionId;
-                try { rec.stop(); } catch (err) {}
-
-                voiceEndFallbackTimer = setTimeout(function () {
-                    voiceEndFallbackTimer = null;
-                    if (stoppingSession === voiceSessionId && recRunning) {
-                        var captured = voiceLastTranscript.trim();
-                        var already = voiceFinalHandled;
-                        voiceFinalHandled = true;
-                        voiceLastTranscript = '';
-                        recRunning = false;
-                        lastVoiceEndAt = Date.now();
-                        setListeningUI(false);
-                        if (captured && !already) {
-                            addSpokenItems(captured);
-                        }
-                    }
-                }, 1200);
-            }
-
-            function commitVoiceAndStop(text, sessionId) {
-                if (sessionId !== voiceSessionId || voiceFinalHandled) return;
-                var cleaned = String(text || '').trim();
-                voiceFinalHandled = true;
-                voiceLastTranscript = '';
-                clearVoiceTimers();
-                if (cleaned) {
-                    addSpokenItems(cleaned);
-                } else {
-                    showToast(
-                        'Aucun mot détecté — maintenez un peu plus longtemps',
-                        'Dictée',
-                        function () { openVoiceFallback('Utilisez le micro 🎤 de votre clavier mobile ci-dessous.'); },
-                        4200
-                    );
-                }
-                stopVoiceRecording({ userCancelled: false });
-            }
-
-            function startPtt(e) {
-                if (e && e.cancelable) e.preventDefault();
-                if (isPttPressed) return;
-
-                var rec = getSharedRecognition();
-                if (!rec) {
-                    openVoiceFallback('Votre navigateur ne prend pas en charge la reconnaissance vocale directe.');
-                    return;
-                }
-
-                if (recRunning) {
-                    try { rec.stop(); } catch (err) {}
-                    showToast('Le micro se libère, réessayez dans un instant');
-                    return;
-                }
-
-                var elapsed = Date.now() - lastVoiceEndAt;
-                if (lastVoiceEndAt > 0 && elapsed < 300) {
-                    showToast('Patientez une fraction de seconde et réessayez');
-                    return;
-                }
-
-                if (navigator.vibrate) {
-                    try { navigator.vibrate(15); } catch (err) {}
-                }
-
-                isPttPressed = true;
-                pttStartTime = Date.now();
-                clearVoiceTimers();
-                voiceFinalHandled = false;
-                voiceLastTranscript = '';
-                voiceSessionId += 1;
-                var sessionId = voiceSessionId;
-                setListeningUI(true);
-
-                // Chien de garde : si iOS ne déclenche pas onstart sous 2,2 s, basculer vers la dictée clavier
-                voiceWatchdogTimer = setTimeout(function () {
-                    voiceWatchdogTimer = null;
-                    if (sessionId === voiceSessionId && !recRunning && isPttPressed) {
-                        isPttPressed = false;
-                        setListeningUI(false);
-                        openVoiceFallback('iOS Safari a figé le micro web. Utilisez la touche 🎤 du clavier ci-dessous (elle fonctionne toujours à la suite).');
-                    }
-                }, 2200);
-
-                try {
-                    rec.start();
-                } catch (err) {
-                    isPttPressed = false;
-                    clearVoiceTimers();
-                    recRunning = false;
-                    lastVoiceEndAt = Date.now();
-                    setListeningUI(false);
-                    openVoiceFallback('Impossible de relancer le microphone direct. Utilisez le micro 🎤 de votre clavier ci-dessous.');
-                }
-            }
-
-            function endPtt() {
-                if (!isPttPressed) return;
-                isPttPressed = false;
-                var heldMs = Date.now() - pttStartTime;
-                var sessionId = voiceSessionId;
-
-                if (heldMs < 350) {
-                    voiceFinalHandled = true;
-                    voiceLastTranscript = '';
-                    stopVoiceRecording({ userCancelled: true });
-                    showToast('Maintenez le bouton micro appuyé pour parler');
-                    return;
-                }
-
-                var rec = sharedRecognition;
-                if (rec && recRunning) {
-                    try { rec.stop(); } catch (err) {}
-                }
-                setListeningUI(false);
-
-                if (voiceGraceTimer) clearTimeout(voiceGraceTimer);
-                voiceGraceTimer = setTimeout(function () {
-                    voiceGraceTimer = null;
-                    if (sessionId === voiceSessionId && !voiceFinalHandled) {
-                        commitVoiceAndStop(voiceLastTranscript, sessionId);
-                    }
-                }, 450);
-            }
-
-            /* =========================================================
-               ÉCOUTEURS D'ÉVÉNEMENTS (DÉLÉGATION PROPRE)
+               ÉCOUTEURS D'ÉVÉNEMENTS
                ========================================================= */
             document.getElementById('openListsBtn').addEventListener('click', openListsSheet);
             document.getElementById('optionsBtn').addEventListener('click', openOptionsSheet);
-            var micBtnEl = document.getElementById('mic-btn');
-            micBtnEl.addEventListener('pointerdown', startPtt);
-            micBtnEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-            window.addEventListener('pointerup', endPtt);
-            window.addEventListener('pointercancel', endPtt);
             document.getElementById('replayVictoryBtn').addEventListener('click', triggerVictory);
             document.getElementById('victoryCloseBtn').addEventListener('click', closeVictory);
             document.getElementById('victoryClearBtn').addEventListener('click', function () {
@@ -2499,7 +1997,6 @@
                 clearCheckedItems();
             });
 
-            // Profil Romain / Emilie
             document.querySelector('.profile-toggle').addEventListener('click', function (e) {
                 var btn = e.target.closest('.profile-btn');
                 if (!btn) return;
@@ -2509,28 +2006,23 @@
                 showToast('Profil : ' + state.author);
             });
 
-            // Onglets
             document.querySelector('.tab-bar').addEventListener('click', function (e) {
                 var btn = e.target.closest('.tab-btn');
                 if (!btn) return;
-                stopVoiceRecording({ abort: true });
                 state.tab = btn.getAttribute('data-tab');
                 saveState();
                 render();
             });
 
-            // Barre d'ajout rapide
             var itemInput = document.getElementById('itemInput');
             itemInput.addEventListener('input', function () {
                 updatePreview(itemInput.value);
             });
             document.getElementById('addForm').addEventListener('submit', function (e) {
                 e.preventDefault();
-                stopVoiceRecording({ abort: true });
                 addItem(itemInput.value);
             });
 
-            // Filtres par rayon
             document.getElementById('categoryFilters').addEventListener('click', function (e) {
                 var btn = e.target.closest('.filter-chip');
                 if (!btn) return;
@@ -2539,7 +2031,6 @@
                 render();
             });
 
-            // Actions sur les cartes d'articles (liste + recherche)
             document.querySelector('.app-main').addEventListener('click', function (e) {
                 var sugBtn = e.target.closest('.suggestion-chip');
                 if (sugBtn) {
@@ -2600,7 +2091,6 @@
 
             document.getElementById('searchInput').addEventListener('input', renderSearch);
 
-            // Fermeture des tiroirs (bouton ✕ ou clic fond)
             var overlays = document.querySelectorAll('.sheet-overlay');
             for (var o = 0; o < overlays.length; o++) {
                 overlays[o].addEventListener('click', function (e) {
@@ -2612,7 +2102,6 @@
                 if (closeBtn) closeSheet(closeBtn.getAttribute('data-close'));
             });
 
-            // Tiroir Mes listes
             document.getElementById('listsContainer').addEventListener('click', function (e) {
                 var actionBtn = e.target.closest('[data-list-action]');
                 if (!actionBtn) return;
@@ -2727,7 +2216,6 @@
                 showToast('Modèle ajouté : ' + tpl.name);
             });
 
-            // Tiroir Options
             document.getElementById('optQtyMinus').addEventListener('click', function () {
                 if (optionQty > 1) {
                     optionQty -= 1;
@@ -2746,7 +2234,6 @@
                 openOptionsSheet();
             });
 
-            // Tiroir Changement de rayon
             document.getElementById('categorySheetGrid').addEventListener('click', function (e) {
                 var btn = e.target.closest('[data-set-cat]');
                 if (!btn || !editingCategoryItemId) return;
@@ -2762,31 +2249,6 @@
                 closeSheet('categorySheet');
             });
 
-            // Tiroir Dictée vocale (repli)
-            document.getElementById('voiceFallbackSheet').addEventListener('click', function (e) {
-                var exBtn = e.target.closest('.voice-example');
-                if (exBtn) {
-                    document.getElementById('voiceFallbackInput').value = exBtn.getAttribute('data-text');
-                }
-            });
-            document.getElementById('voiceParseAddBtn').addEventListener('click', function () {
-                stopVoiceRecording({ abort: true });
-                var ta = document.getElementById('voiceFallbackInput');
-                var val = ta.value.trim();
-                if (!val) {
-                    showToast('Écrivez ou dictez au moins un produit');
-                    return;
-                }
-                addSpokenItems(val);
-                ta.value = '';
-                closeSheet('voiceFallbackSheet');
-            });
-            document.getElementById('voiceRetryBtn').addEventListener('click', function () {
-                closeSheet('voiceFallbackSheet');
-                showToast('Maintenez le bouton 🎤 appuyé pour parler');
-            });
-
-            // Partage & copie
             document.getElementById('copyCodeBtn').addEventListener('click', function () {
                 var code = getActiveList().code || 'COURSE';
                 var temp = document.createElement('textarea');
@@ -2801,6 +2263,7 @@
                 }
                 document.body.removeChild(temp);
             });
+
             document.getElementById('shareNativeBtn').addEventListener('click', function () {
                 var activeList = getActiveList();
                 var text = 'Rejoins ma liste « ' + activeList.name + ' » sur Nos Courses ! Code : ' + (activeList.code || 'COURSE');
@@ -2809,14 +2272,6 @@
                 } else {
                     showToast('Utilisez « Copier le code » pour partager.');
                 }
-            });
-
-            // Couper immédiatement le micro si l'app passe en arrière-plan (iOS Safari)
-            document.addEventListener('visibilitychange', function () {
-                if (document.hidden) stopVoiceRecording({ abort: true });
-            });
-            window.addEventListener('pagehide', function () {
-                stopVoiceRecording({ abort: true });
             });
 
             render();
