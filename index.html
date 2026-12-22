@@ -1725,19 +1725,36 @@
                 return;
             }
             setBadge('syncing', '● Envoi…', 'Envoi vers le foyer « ' + currentRoom + ' »…');
+            let timeoutId = null;
             try {
                 const ref = doc(db, 'artifacts', appId, 'public', 'data', 'households', currentRoom);
-                await setDoc(ref, {
+                const writePromise = setDoc(ref, {
                     payload: JSON.stringify(nextState),
                     updatedAt: Date.now(),
                     senderId: clientId
                 });
+                const timeoutPromise = new Promise((_, reject) => {
+                    timeoutId = setTimeout(() => {
+                        reject({ code: 'timeout' });
+                    }, 8000);
+                });
+                await Promise.race([writePromise, timeoutPromise]);
+                clearTimeout(timeoutId);
                 const nb = countItems(nextState);
                 setBadge('online', '● En ligne', 'Foyer « ' + currentRoom + ' » sauvegardé à ' + formatTime() + '.');
                 setDiag('Moi #' + shortId + ' · Envoyé ' + nb + ' art. · ' + formatTime());
             } catch (e) {
+                clearTimeout(timeoutId);
                 console.error('Erreur sauvegarde:', e);
                 const code = e && e.code ? e.code : 'inconnue';
+                if (code === 'timeout') {
+                    setBadge('syncing', '● Lent…', 'Le serveur met du temps à répondre. Sauvegardé en local.');
+                    setDiag('Moi #' + shortId + ' · Envoi non confirmé sous 8s (réseau lent, VPN ou Relais privé iCloud ?).');
+                    if (window.NosCoursesApp && window.NosCoursesApp.notify) {
+                        window.NosCoursesApp.notify('Serveur lent : vérifiez la connexion');
+                    }
+                    return;
+                }
                 setBadge('', '● Erreur', 'Sauvegarde refusée (' + code + '). Vérifiez les règles Firestore.');
                 setDiag('Erreur écriture : ' + code);
                 if (window.NosCoursesApp && window.NosCoursesApp.notify) {
@@ -1792,9 +1809,9 @@
             try {
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
-                // Long polling forcé pour éviter les blocages WebChannel / erreurs "unavailable" sur iPhone Safari PWA
+                // Détection automatique du long polling (plus fiable que le mode forcé sur iOS Safari)
                 db = initializeFirestore(app, {
-                    experimentalForceLongPolling: true,
+                    experimentalAutoDetectLongPolling: true,
                     ignoreUndefinedProperties: true
                 });
 
