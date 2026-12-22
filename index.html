@@ -718,6 +718,7 @@
             min-height: 24px;
             margin-bottom: 5px;
             padding: 0 2px;
+            pointer-events: none;
         }
 
         .preview-pill {
@@ -1292,7 +1293,7 @@
             <form class="add-bar" id="addForm">
                 <input type="text" id="itemInput" class="add-input" placeholder="Ajouter un produit..." autocomplete="off">
                 <button type="button" class="icon-btn" id="optionsBtn" aria-label="Options d'ajout" title="Options">⚙️</button>
-                <button type="submit" class="submit-btn" aria-label="Ajouter">+</button>
+                <button type="button" class="submit-btn" id="addBtn" aria-label="Ajouter">+</button>
             </form>
         </div>
 
@@ -1623,12 +1624,20 @@
 
             function addItem(rawName, explicitQty) {
                 var name = String(rawName || '').trim();
-                if (!name) return false;
+                if (!name) {
+                    var emptyInp = document.getElementById('itemInput');
+                    if (emptyInp) emptyInp.focus();
+                    showToast('Écrivez un nom de produit');
+                    return false;
+                }
                 name = name.charAt(0).toUpperCase() + name.slice(1);
 
                 var qty = explicitQty || optionQty || 1;
                 var catId = optionCategory === 'auto' ? detectCategory(name) : optionCategory;
                 var activeList = getActiveList();
+                if (!Array.isArray(activeList.items)) {
+                    activeList.items = [];
+                }
 
                 activeList.items.unshift({
                     id: uid(),
@@ -1638,6 +1647,10 @@
                     author: state.author,
                     checked: false
                 });
+
+                if (state.filterCategory !== 'all' && state.filterCategory !== catId) {
+                    state.filterCategory = 'all';
+                }
 
                 if (explicitQty === undefined) {
                     var inp = document.getElementById('itemInput');
@@ -2022,13 +2035,8 @@
                 e.preventDefault();
                 addItem(itemInput.value);
             });
-
-            document.getElementById('categoryFilters').addEventListener('click', function (e) {
-                var btn = e.target.closest('.filter-chip');
-                if (!btn) return;
-                state.filterCategory = btn.getAttribute('data-filter');
-                saveState();
-                render();
+            document.getElementById('addBtn').addEventListener('click', function () {
+                addItem(itemInput.value);
             });
 
             document.querySelector('.app-main').addEventListener('click', function (e) {
