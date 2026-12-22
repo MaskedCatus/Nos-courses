@@ -1541,8 +1541,9 @@
             var lastVictoryKey = '';
             var toastTimer = null;
 
-            function saveState() {
+            function saveState(syncToCloud) {
                 memoryState = state;
+                if (syncToCloud === false) return;
                 try {
                     if (window.NosCoursesSync && typeof window.NosCoursesSync.push === 'function') {
                         window.NosCoursesSync.push(state);
@@ -2054,7 +2055,7 @@
                 var btn = e.target.closest('.profile-btn');
                 if (!btn) return;
                 state.author = btn.getAttribute('data-author');
-                saveState();
+                saveState(false);
                 render();
                 showToast('Profil : ' + state.author);
             });
@@ -2063,7 +2064,7 @@
                 var btn = e.target.closest('.tab-btn');
                 if (!btn) return;
                 state.tab = btn.getAttribute('data-tab');
-                saveState();
+                saveState(false);
                 render();
             });
 
@@ -2098,7 +2099,7 @@
                 var scopeBtn = e.target.closest('.scope-btn');
                 if (scopeBtn) {
                     state.searchScope = scopeBtn.getAttribute('data-scope');
-                    saveState();
+                    saveState(false);
                     renderSearch();
                     return;
                 }
@@ -2398,6 +2399,12 @@
         let unsubscribe = null;
         let suppressPush = false;
         let pushTimer = null;
+        const clientId = 'c_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+
+        function formatTime() {
+            const d = new Date();
+            return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
 
         function attachListener() {
             if (!db || !currentUser) return;
@@ -2410,10 +2417,14 @@
             unsubscribe = onSnapshot(
                 ref,
                 (snap) => {
-                    setBadge('online', '● En ligne', 'Synchronisé en temps réel sur le foyer « ' + currentRoom + ' ».');
                     if (snap.exists() && window.NosCoursesApp) {
                         const data = snap.data();
-                        if (data && data.payload) {
+                        setBadge('online', '● En ligne', 'Foyer « ' + currentRoom + ' » synchronisé à ' + formatTime() + '.');
+                        // Ignore l'écho local de nos propres écritures
+                        if (data && data.senderId === clientId && snap.metadata.hasPendingWrites) {
+                            return;
+                        }
+                        if (data && data.payload && data.senderId !== clientId) {
                             try {
                                 const parsed = JSON.parse(data.payload);
                                 suppressPush = true;
@@ -2423,11 +2434,14 @@
                                 suppressPush = false;
                             }
                         }
+                    } else {
+                        setBadge('online', '● En ligne', 'Foyer « ' + currentRoom + ' » prêt (en attente du 1er ajout).');
                     }
                 },
                 (err) => {
                     console.error('Erreur Firestore:', err);
-                    setBadge('', '● Hors ligne', 'Impossible de joindre le cloud pour le moment.');
+                    const code = err && err.code ? err.code : 'réseau';
+                    setBadge('', '● Erreur', 'Lecture bloquée (' + code + '). Vérifiez les règles Firestore.');
                 }
             );
         }
@@ -2437,14 +2451,22 @@
             clearTimeout(pushTimer);
             pushTimer = setTimeout(async () => {
                 if (!currentUser) return;
+                setBadge('syncing', '● Envoi…', 'Envoi vers le foyer « ' + currentRoom + ' »…');
                 try {
                     const ref = doc(db, 'artifacts', appId, 'public', 'data', 'households', currentRoom);
                     await setDoc(ref, {
                         payload: JSON.stringify(nextState),
-                        updatedAt: Date.now()
+                        updatedAt: Date.now(),
+                        senderId: clientId
                     });
+                    setBadge('online', '● En ligne', 'Foyer « ' + currentRoom + ' » sauvegardé à ' + formatTime() + '.');
                 } catch (e) {
                     console.error('Erreur sauvegarde:', e);
+                    const code = e && e.code ? e.code : 'inconnue';
+                    setBadge('', '● Erreur', 'Sauvegarde refusée (' + code + '). Vérifiez les règles Firestore.');
+                    if (window.NosCoursesApp && window.NosCoursesApp.notify) {
+                        window.NosCoursesApp.notify('Erreur synchro : ' + code);
+                    }
                 }
             }, 180);
         }
