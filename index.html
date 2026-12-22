@@ -1800,6 +1800,10 @@
                 for (var t = 0; t < tabBtns.length; t++) {
                     tabBtns[t].classList.toggle('active', tabBtns[t].getAttribute('data-tab') === state.tab);
                 }
+                var profileBtns = document.querySelectorAll('.profile-btn');
+                for (var p = 0; p < profileBtns.length; p++) {
+                    profileBtns[p].classList.toggle('active', profileBtns[p].getAttribute('data-author') === state.author);
+                }
                 var views = document.querySelectorAll('.view');
                 for (var v = 0; v < views.length; v++) {
                     views[v].classList.toggle('active', views[v].id === 'view-' + state.tab);
@@ -2352,6 +2356,13 @@
 
             render();
         });
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         // Configuration Firebase pour la synchronisation en temps réel (GitHub Pages)
         const USER_FIREBASE_CONFIG = {
             apiKey: "AIzaSyCpZUFXwS5i2-ntHiKJ8q4_HU69LDzk9Eg",
